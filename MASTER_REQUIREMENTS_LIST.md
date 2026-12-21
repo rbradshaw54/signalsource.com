@@ -1,22 +1,24 @@
 # Master Requirements List — SignalScore Platform, Features & Roadmap
 
-**Document Owner:** SignalScore / Autonomous Systems  
-**Version:** 1.0 (December 2026)  
-**Scope:** Unified platform architecture spanning **SignalScore** (IndoorSignal Repository & Verified Ratings), **SignalScore Home** (DIY 5G Gateway Placement), **SignalScore Watch** (Small Business 24/7 Monitoring), and the **IndoorSignal Alliance** (Shared Data & Opportunity Marketplace).
+**Document Owner:** SignalScore / Autonomous Systems (`autonomous-systems.io`)  
+**Version:** 2.0 (December 2026)  
+**Scope:** Unified **indoor and outdoor** weak-signal intelligence platform and hardware-agnostic opportunity repository spanning **SignalScore** (Indoor + Outdoor Repository & Verified Ratings), **SignalScore Home**, **SignalScore Watch**, and the **Private Network Integrator Alliance**.
 
 ---
 
-## 1. Executive Summary & Product Vision
+## 1. Executive Summary & Market Shift Thesis
 
-SignalScore is the independent, measured record of how wireless networks (AT&T, Verizon, T-Mobile, Private 5G/CBRS, and 5G Fixed Wireless Access) actually perform **inside** buildings — floor by floor, unit by unit — functioning as **"Carfax for a building's wireless signal."**
+Macro wireless carriers are saturated and aggressively cutting capex and opex. The emerging **private network industry is 100% different**: instead of multi-million-dollar carrier RFPs, deployments happen across thousands of individual **indoor buildings, outdoor industrial yards, ports, agricultural campuses, rail corridors, mines, warehouses, and hospitals** — served by **small companies and independent solution integrators** who struggle to find where real coverage problems exist.
 
-Incumbent tools (Speedtest, Downdetector, RootMetrics, Ekahau — consolidated under Accenture/Ookla) optimize for national carrier rankings, crowdsourced complaint spikes, or siloed enterprise RF files. None solve the local, building-level visibility gap faced by tenants, property managers, small businesses, and independent private-network integrators.
+**Autonomous Systems (`autonomous-systems.io`)** already sells products for indoor and outdoor revenue and network assurance. SignalScore turns that domain position into a **hardware-agnostic intelligence layer**:
 
-SignalScore bridges this gap through **four mutually reinforcing pillars**:
-1. **SignalScore / IndoorSignal Core Platform:** Standardized 1–100 indoor wireless scoring, searchable building repository, multi-format survey ingestion portal, engineering & plain-language customer reports, and 12-month verified listing badges.
-2. **SignalScore Home:** Free DIY guided placement app for 5G Home Internet gateways (monetized via white-label ISP licensing, carrier switch referrals, hardware affiliates, and installer leads).
-3. **SignalScore Watch:** Low-cost plug-in hardware + $12–$15/mo monitoring service for small businesses that separates wired ISP vs. local Wi-Fi failures, sends cellular-backed outage SMS alerts, and generates one-click ISP bill-credit proof.
-4. **IndoorSignal Alliance:** Cooperative B2B data exchange where independent survey firms, private-network builders, and MSPs share anonymized or named building surveys to surface Survey / Build / Manage opportunities and compete against national carriers.
+> **Core Thesis:** Build an open repository of **both indoor and outdoor locations where signal strength and network quality are poor**, fed by **any equipment that captures signal strength** (Xense/Now!, drive-test scanners, Android logging apps, UAV/drone RF payloads, fixed Watch/IoT probes, CPEs/gateways, and third-party RF tools) — and automatically convert weak-signal clusters into actionable private-network opportunities for small integrators.
+
+SignalScore operates through **four mutually reinforcing pillars**:
+1. **SignalScore Core Repository & Universal Ingest API (`POST /api/ingest`):** Standardized 1–100 wireless scoring across **Indoor** (building/floor/unit), **Outdoor** (lat/lng, yard, port, corridor, polygon), and **Campus** (hybrid indoor+outdoor) locations, open to any RF data source.
+2. **Private Network Integrator Alliance & Auto-Opportunity Engine:** Automatically flags sites scoring below threshold (< 55) as qualified Survey / Build / Manage opportunities with recommended architecture fit (Private 5G/CBRS, Outdoor Macro Fill-In, Neutral Host DAS).
+3. **SignalScore Home:** Free DIY guided placement app for 5G Home Internet gateways (monetized via white-label ISP licensing, carrier switch referrals, hardware affiliates, and installer leads).
+4. **SignalScore Watch:** Low-cost plug-in hardware + $12–$15/mo monitoring service for small businesses that separates wired ISP vs. local Wi-Fi failures, sends cellular-backed outage SMS alerts, generates one-click ISP bill-credit proof, and feeds continuous indoor/outdoor carrier telemetry.
 
 ---
 
@@ -35,7 +37,10 @@ SignalScore bridges this gap through **four mutually reinforcing pillars**:
 | **CORE-07** | **Privacy & Sharing Visibility Controls** | P0 (MVP) | Live in Web Prototype | Three-tier per-site sharing: `Only Us` (private), `Summary` (scores + date + generic city description, street address hidden), and `Full Survey` (floor-by-floor readings with source attribution). Optional toggle to reveal building name; street address is **never** exposed to other members. |
 | **CORE-08** | **Equipment Attribution & Calibration Guardrails** | P0 (MVP) | Live in Web Prototype | Every measurement stores hardware model (Xense, Android model, third-party scanner), test date, and collector ID. Prevents mixing phone readings and scanner readings without an explicit rough-comparison warning. |
 | **CORE-09** | **Certified Tester & Installer Directory** | P1 | Planned | Searchable directory of SignalScore-certified testers (incentivized via opt-in data sharing) and vetted DAS / repeater / private-5G installers for buildings that score Fair or Poor. |
-| **CORE-10** | **Xense & Now! Direct Integration** | P1 | Planned | One-click opt-in `"Share to SignalScore"` webhook/API export inside Autonomous Systems' Now! platform with a standardized walk-test mode. |
+| **CORE-10** | **Xense & Now! Direct Integration** | P1 | Planned | One-click opt-in `"Share to SignalScore"` webhook/API export inside Autonomous Systems' Now! platform with a standardized walk-test and drive-test mode. |
+| **CORE-11** | **Universal Hardware-Agnostic Ingest API (`POST /api/ingest`)** | P0 (MVP) | Live in Web Prototype | Open HTTP/JSON ingestion endpoint accepting standardized RF payloads (siteName, city, environment: Indoor/Outdoor/Campus, zoneType, lat/lng, deviceVendor, deviceModel, network, RSRP, SINR, DL/UL, latency) from **any** RF hardware — Xense, PCTEL/Rohde & Schwarz scanners, Android apps, drone payloads, Watch probes, or 5G CPEs. |
+| **CORE-12** | **Outdoor & Campus Geospatial Dead-Zone Registry** | P0 (MVP) | Live in Web Prototype | Support outdoor industrial yards, ports, rail corridors, agricultural fields, and hybrid campuses with GPS coordinates, zone types, and H3 spatial clustering alongside indoor floor-by-floor building records. |
+| **CORE-13** | **Automatic Weak-Signal Opportunity Engine** | P0 (MVP) | Live in Web Prototype | Whenever an ingested indoor or outdoor reading scores under 55, automatically flag a qualified private-network opportunity with recommended solution fit (Outdoor Private 5G/CBRS Macro Fill-In, Hybrid Campus CBRS, or Indoor Neutral Host DAS) for Alliance integrators. |
 
 ---
 

@@ -45,6 +45,15 @@ export const BuildingRecordBuildingType = {
   Residential: 'Residential',
 } as const;
 
+export type BuildingRecordEnvironment = typeof BuildingRecordEnvironment[keyof typeof BuildingRecordEnvironment];
+
+
+export const BuildingRecordEnvironment = {
+  Indoor: 'Indoor',
+  Outdoor: 'Outdoor',
+  Campus: 'Campus',
+} as const;
+
 export type BuildingRecordSharingLevel = typeof BuildingRecordSharingLevel[keyof typeof BuildingRecordSharingLevel];
 
 
@@ -60,6 +69,13 @@ export interface BuildingRecord {
   generalDescription: string;
   city: string;
   buildingType: BuildingRecordBuildingType;
+  environment: BuildingRecordEnvironment;
+  /** @nullable */
+  zoneType: string | null;
+  /** @nullable */
+  latitude: number | null;
+  /** @nullable */
+  longitude: number | null;
   /** @nullable */
   sharedBy: string | null;
   sharingLevel: BuildingRecordSharingLevel;
@@ -88,6 +104,15 @@ export const BuildingInputBuildingType = {
   Residential: 'Residential',
 } as const;
 
+export type BuildingInputEnvironment = typeof BuildingInputEnvironment[keyof typeof BuildingInputEnvironment];
+
+
+export const BuildingInputEnvironment = {
+  Indoor: 'Indoor',
+  Outdoor: 'Outdoor',
+  Campus: 'Campus',
+} as const;
+
 export type BuildingInputSharingLevel = typeof BuildingInputSharingLevel[keyof typeof BuildingInputSharingLevel];
 
 
@@ -104,6 +129,12 @@ export interface BuildingInput {
   /** @minLength 1 */
   city: string;
   buildingType: BuildingInputBuildingType;
+  environment?: BuildingInputEnvironment;
+  zoneType?: string;
+  /** @nullable */
+  latitude?: number | null;
+  /** @nullable */
+  longitude?: number | null;
   streetAddressPrivate?: string;
   sharingLevel?: BuildingInputSharingLevel;
   showBuildingName?: boolean;
@@ -173,6 +204,15 @@ export interface SurveyInput {
   rows: SurveyMetricRow[];
 }
 
+export type AllianceOpportunityEnvironment = typeof AllianceOpportunityEnvironment[keyof typeof AllianceOpportunityEnvironment];
+
+
+export const AllianceOpportunityEnvironment = {
+  Indoor: 'Indoor',
+  Outdoor: 'Outdoor',
+  Campus: 'Campus',
+} as const;
+
 export type AllianceOpportunitySurveyStatus = typeof AllianceOpportunitySurveyStatus[keyof typeof AllianceOpportunitySurveyStatus];
 
 
@@ -204,6 +244,8 @@ export interface AllianceOpportunity {
   id: number;
   title: string;
   city: string;
+  environment: AllianceOpportunityEnvironment;
+  recommendedSolution: string;
   summary: string;
   surveyStatus: AllianceOpportunitySurveyStatus;
   buildStatus: AllianceOpportunityBuildStatus;
@@ -326,10 +368,67 @@ export interface InquiryRecord {
   createdAt: string;
 }
 
+export type DeviceIngestInputEnvironment = typeof DeviceIngestInputEnvironment[keyof typeof DeviceIngestInputEnvironment];
+
+
+export const DeviceIngestInputEnvironment = {
+  Indoor: 'Indoor',
+  Outdoor: 'Outdoor',
+  Campus: 'Campus',
+} as const;
+
+export interface DeviceIngestInput {
+  /** @minLength 1 */
+  siteName: string;
+  /** @minLength 1 */
+  city: string;
+  environment: DeviceIngestInputEnvironment;
+  zoneType?: string;
+  /** @nullable */
+  latitude?: number | null;
+  /** @nullable */
+  longitude?: number | null;
+  /** @minLength 1 */
+  deviceVendor: string;
+  /** @minLength 1 */
+  deviceModel: string;
+  /** @minLength 1 */
+  network: string;
+  rsrpDbm: number;
+  sinrDb: number;
+  downloadMbps: number;
+  /** @nullable */
+  uploadMbps?: number | null;
+  /** @nullable */
+  latencyMs?: number | null;
+}
+
+export type DeviceIngestResultEnvironment = typeof DeviceIngestResultEnvironment[keyof typeof DeviceIngestResultEnvironment];
+
+
+export const DeviceIngestResultEnvironment = {
+  Indoor: 'Indoor',
+  Outdoor: 'Outdoor',
+  Campus: 'Campus',
+} as const;
+
+export interface DeviceIngestResult {
+  buildingId: number;
+  siteName: string;
+  environment: DeviceIngestResultEnvironment;
+  computedScore: number;
+  band: string;
+  opportunityCreated: boolean;
+  /** @nullable */
+  opportunityId: number | null;
+  message: string;
+}
+
 export type ListBuildingsParams = {
   search?: string;
   type?: ListBuildingsType;
   filter?: ListBuildingsFilter;
+  environment?: ListBuildingsEnvironment;
 };
 
 export type ListBuildingsType = typeof ListBuildingsType[keyof typeof ListBuildingsType];
@@ -348,6 +447,16 @@ export const ListBuildingsFilter = {
   All: 'All',
   Shared: 'Shared',
   RetestDue: 'RetestDue',
+} as const;
+
+export type ListBuildingsEnvironment = typeof ListBuildingsEnvironment[keyof typeof ListBuildingsEnvironment];
+
+
+export const ListBuildingsEnvironment = {
+  All: 'All',
+  Indoor: 'Indoor',
+  Outdoor: 'Outdoor',
+  Campus: 'Campus',
 } as const;
 
 export type ListOpportunitiesParams = {

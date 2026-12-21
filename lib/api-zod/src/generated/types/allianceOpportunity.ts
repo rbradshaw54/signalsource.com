@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AllianceOpportunityBuildStatus } from './allianceOpportunityBuildStatus';
+import type { AllianceOpportunityEnvironment } from './allianceOpportunityEnvironment';
 import type { AllianceOpportunityManageStatus } from './allianceOpportunityManageStatus';
 import type { AllianceOpportunitySurveyStatus } from './allianceOpportunitySurveyStatus';
 
@@ -13,6 +14,8 @@ export interface AllianceOpportunity {
   id: number;
   title: string;
   city: string;
+  environment: AllianceOpportunityEnvironment;
+  recommendedSolution: string;
   summary: string;
   surveyStatus: AllianceOpportunitySurveyStatus;
   buildStatus: AllianceOpportunityBuildStatus;

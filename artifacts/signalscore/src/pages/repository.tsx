@@ -4,7 +4,8 @@ import { Plus, Search, AlertTriangle, Lock, Eye, Building2 } from 'lucide-react'
 import {
   useListBuildings, getListBuildingsQueryKey, useGetBuilding, getGetBuildingQueryKey,
   useCreateBuilding, useUpdateBuildingSharing, getGetPlatformSummaryQueryKey,
-  type BuildingRecord, type ListBuildingsParams, type BuildingSharingUpdateSharingLevel, type BuildingInputBuildingType,
+  type BuildingRecord, type ListBuildingsParams, type BuildingSharingUpdateSharingLevel,
+  type BuildingInputBuildingType, type BuildingInputEnvironment, type ListBuildingsEnvironment,
 } from '@workspace/api-client-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
@@ -13,14 +14,16 @@ import { PageHead, ScoreChip, Sk, ErrorBox } from '@/components/shell';
 import { band } from '@/lib/signal';
 
 const FILTERS = ['All', 'Commercial', 'Residential', 'Shared', 'Retest Due'] as const;
+const ENVS: ListBuildingsEnvironment[] = ['All', 'Indoor', 'Outdoor', 'Campus'];
 type F = (typeof FILTERS)[number];
 
-function paramsFor(f: F, search: string): ListBuildingsParams {
+function paramsFor(f: F, env: ListBuildingsEnvironment, search: string): ListBuildingsParams {
   const p: ListBuildingsParams = {};
   if (search) p.search = search;
   if (f === 'Commercial' || f === 'Residential') p.type = f;
   if (f === 'Shared') p.filter = 'Shared';
   if (f === 'Retest Due') p.filter = 'RetestDue';
+  if (env !== 'All') p.environment = env;
   return p;
 }
 
@@ -45,9 +48,12 @@ function Detail({ id }: { id: number }) {
     <div className="panel overflow-hidden" data-testid="panel-building-detail">
       <div className="bg-ink text-[hsl(44_40%_94%)] p-6 flex justify-between gap-4">
         <div>
-          <div className="eyebrow !text-amber">{b.buildingType} / {b.city}</div>
+          <div className="eyebrow !text-amber">{b.environment}{b.zoneType ? ` / ${b.zoneType}` : ''} / {b.buildingType} / {b.city}</div>
           <h2 className="text-3xl font-extrabold mt-1" data-testid="text-building-name">{b.name}</h2>
           <p className="text-sm text-[hsl(180_15%_72%)] mt-1">{b.generalDescription}</p>
+          {b.latitude != null && b.longitude != null && (
+            <div className="text-xs font-mono text-amber/90 mt-1.5">GPS {b.latitude.toFixed(4)}, {b.longitude.toFixed(4)}</div>
+          )}
         </div>
         <ScoreChip score={b.privateScore} size="lg" />
       </div>
@@ -114,29 +120,37 @@ function Detail({ id }: { id: number }) {
 function AddBuilding({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; onCreated: (b: BuildingRecord) => void }) {
   const qc = useQueryClient();
   const create = useCreateBuilding();
-  const [f, setF] = useState({ name: '', city: '', generalDescription: '', buildingType: 'Commercial' as BuildingInputBuildingType, streetAddressPrivate: '', home5gMbps: '' });
+  const [f, setF] = useState({ name: '', city: '', generalDescription: '', buildingType: 'Commercial' as BuildingInputBuildingType, environment: 'Indoor' as BuildingInputEnvironment, zoneType: '', latitude: '', longitude: '', streetAddressPrivate: '', home5gMbps: '' });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    create.mutate({ data: { name: f.name, city: f.city, generalDescription: f.generalDescription, buildingType: f.buildingType, streetAddressPrivate: f.streetAddressPrivate || undefined, sharingLevel: 'private', showBuildingName: false, home5gMbps: f.home5gMbps ? Number(f.home5gMbps) : null } }, {
+    create.mutate({ data: { name: f.name, city: f.city, generalDescription: f.generalDescription, buildingType: f.buildingType, environment: f.environment, zoneType: f.zoneType || undefined, latitude: f.latitude ? Number(f.latitude) : null, longitude: f.longitude ? Number(f.longitude) : null, streetAddressPrivate: f.streetAddressPrivate || undefined, sharingLevel: 'private', showBuildingName: false, home5gMbps: f.home5gMbps ? Number(f.home5gMbps) : null } }, {
       onSuccess: (b) => {
         qc.invalidateQueries({ queryKey: getListBuildingsQueryKey() });
         qc.invalidateQueries({ queryKey: getGetPlatformSummaryQueryKey() });
         onCreated(b); onOpenChange(false);
-        setF({ name: '', city: '', generalDescription: '', buildingType: 'Commercial', streetAddressPrivate: '', home5gMbps: '' });
+        setF({ name: '', city: '', generalDescription: '', buildingType: 'Commercial', environment: 'Indoor', zoneType: '', latitude: '', longitude: '', streetAddressPrivate: '', home5gMbps: '' });
       },
     });
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-[hsl(var(--paper))]">
-        <DialogHeader><DialogTitle className="font-display text-2xl">Add a building</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="font-display text-2xl">Add an indoor or outdoor site</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
-          <input required className="field" placeholder="Building name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} data-testid="input-building-name" />
-          <div className="grid grid-cols-2 gap-3">
+          <input required className="field" placeholder="Site or building name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} data-testid="input-building-name" />
+          <div className="grid grid-cols-3 gap-2">
             <input required className="field" placeholder="City" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} data-testid="input-building-city" />
+            <select className="field" value={f.environment} onChange={(e) => setF({ ...f, environment: e.target.value as BuildingInputEnvironment })} data-testid="select-building-env">
+              <option>Indoor</option><option>Outdoor</option><option>Campus</option>
+            </select>
             <select className="field" value={f.buildingType} onChange={(e) => setF({ ...f, buildingType: e.target.value as BuildingInputBuildingType })} data-testid="select-building-type">
               <option>Commercial</option><option>Residential</option>
             </select>
+          </div>
+          <input className="field" placeholder="Zone type (e.g. Container Yard, Office, Rail Corridor, Ag Campus)" value={f.zoneType} onChange={(e) => setF({ ...f, zoneType: e.target.value })} />
+          <div className="grid grid-cols-2 gap-3">
+            <input className="field" type="number" step="any" placeholder="Latitude (optional)" value={f.latitude} onChange={(e) => setF({ ...f, latitude: e.target.value })} />
+            <input className="field" type="number" step="any" placeholder="Longitude (optional)" value={f.longitude} onChange={(e) => setF({ ...f, longitude: e.target.value })} />
           </div>
           <input className="field" placeholder="General description (e.g. 12-storey office, glass curtain wall)" value={f.generalDescription} onChange={(e) => setF({ ...f, generalDescription: e.target.value })} data-testid="input-building-description" />
           <input className="field" placeholder="Street address (private, never published)" value={f.streetAddressPrivate} onChange={(e) => setF({ ...f, streetAddressPrivate: e.target.value })} data-testid="input-building-address" />
@@ -151,27 +165,33 @@ function AddBuilding({ open, onOpenChange, onCreated }: { open: boolean; onOpenC
 
 export default function Repository() {
   const [filter, setFilter] = useState<F>('All');
+  const [env, setEnv] = useState<ListBuildingsEnvironment>('All');
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   useEffect(() => { const t = setTimeout(() => setDebounced(search.trim()), 250); return () => clearTimeout(t); }, [search]);
-  const params = paramsFor(filter, debounced);
+  const params = paramsFor(filter, env, debounced);
   const list = useListBuildings(params, { query: { queryKey: getListBuildingsQueryKey(params) } });
   const items = list.data ?? [];
   useEffect(() => { if (selected == null && items.length) setSelected(items[0].id); }, [items, selected]);
 
   return (
     <div>
-      <PageHead eyebrow="Building survey repository" title={<>Every building,<br />on the record.</>} sub="Search measured buildings. Scores are averaged across every surveyed room."
-        right={<button className="btn btn-amber" onClick={() => setAdding(true)} data-testid="button-add-building"><Plus size={16} /> Add building</button>} />
+      <PageHead eyebrow="Indoor & outdoor weak-signal repository" title={<>Every location,<br />on the record.</>} sub="Search measured indoor buildings, outdoor industrial yards, and hybrid campuses fed by any RF device."
+        right={<button className="btn btn-amber" onClick={() => setAdding(true)} data-testid="button-add-building"><Plus size={16} /> Add site</button>} />
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="flex flex-col md:flex-row gap-3 mb-5">
-          <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input type="search" className="field pl-9" placeholder="Search by name, city, description" value={search} onChange={(e) => setSearch(e.target.value)} data-testid="input-search-buildings" />
+        <div className="flex flex-col gap-3 mb-5">
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input type="search" className="field pl-9" placeholder="Search by site, city, device, or zone" value={search} onChange={(e) => setSearch(e.target.value)} data-testid="input-search-buildings" />
+            </div>
+            <div className="seg">
+              {ENVS.map((e) => <button key={e} data-active={env === e} onClick={() => setEnv(e)} data-testid={`button-env-${e.toLowerCase()}`}>{e === 'All' ? 'All zones' : e}</button>)}
+            </div>
           </div>
-          <div className="seg">
+          <div className="seg self-start">
             {FILTERS.map((f) => <button key={f} data-active={filter === f} onClick={() => setFilter(f)} data-testid={`button-filter-${f.replace(' ', '-').toLowerCase()}`}>{f}</button>)}
           </div>
         </div>
@@ -192,7 +212,8 @@ export default function Repository() {
                   <div className="min-w-0 flex-1">
                     <div className="font-bold truncate">{b.name}</div>
                     <div className="text-xs text-muted-foreground">{b.buildingType} / {b.city}</div>
-                    <div className="flex gap-1.5 mt-1.5">
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded ${b.environment === 'Outdoor' ? 'bg-teal text-white' : b.environment === 'Campus' ? 'bg-ink text-amber' : 'bg-muted'}`}>{b.environment}</span>
                       <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-muted">{b.sharingLevel}</span>
                       {b.retestDue && <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber/40">retest due</span>}
                     </div>

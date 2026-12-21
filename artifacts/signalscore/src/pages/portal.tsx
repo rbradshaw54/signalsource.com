@@ -1,9 +1,10 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Upload, FileText, Trash2, Copy, Download, Save } from 'lucide-react';
+import { Upload, FileText, Trash2, Copy, Download, Save, Radio, Send } from 'lucide-react';
 import {
-  useListSurveys, getListSurveysQueryKey, useCreateSurvey, useDeleteSurvey, getGetPlatformSummaryQueryKey,
-  type SurveyMetricRow, type StoredSurvey,
+  useListSurveys, getListSurveysQueryKey, useCreateSurvey, useDeleteSurvey,
+  useIngestDeviceReading, getListBuildingsQueryKey, getListOpportunitiesQueryKey, getGetPlatformSummaryQueryKey,
+  type SurveyMetricRow, type StoredSurvey, type DeviceIngestInput, type DeviceIngestResult,
 } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { PageHead, ScoreChip, Sk, ErrorBox } from '@/components/shell';
@@ -171,7 +172,7 @@ function ReportGen({ survey }: { survey: StoredSurvey }) {
           <div className="eyebrow mb-2">Floor-by-floor score heatmap</div>
           <div className="overflow-x-auto">
             <table className="text-xs">
-              <thead><tr><th /> {nets.map((n) => <th key={n} className="px-1 pb-1 font-semibold text-muted-foreground">{n}</th>)}</tr></thead>
+              <thead><tr><th />{nets.map((n) => <th key={n} className="px-1 pb-1 font-semibold text-muted-foreground">{n}</th>)}</tr></thead>
               <tbody>{floors.map((f) => (
                 <tr key={f}><td className="pr-2 font-mono text-muted-foreground">{f}</td>{nets.map((n) => { const r = rows.find((x) => x.floor === f && x.network === n); return <td key={n} className="p-0.5"><div className="h-10 min-w-[64px] rounded grid place-items-center font-mono font-bold" style={{ background: scoreColor(r?.score), color: scoreText(r?.score) }}>{r?.score ?? '--'}</div></td>; })}</tr>
               ))}</tbody>
@@ -201,6 +202,166 @@ function ReportGen({ survey }: { survey: StoredSurvey }) {
   );
 }
 
+const DEVICE_PRESETS: { label: string; payload: DeviceIngestInput }[] = [
+  {
+    label: 'Xense Outdoor Yard',
+    payload: {
+      siteName: 'Westport Marine Terminal Lot 4',
+      city: 'Tacoma, WA',
+      environment: 'Outdoor',
+      zoneType: 'Marine Container Yard',
+      latitude: 47.2718,
+      longitude: -122.4085,
+      deviceVendor: 'Autonomous Systems',
+      deviceModel: 'Xense 6-Antenna',
+      network: 'Carrier A',
+      rsrpDbm: -112,
+      sinrDb: 3.5,
+      downloadMbps: 14,
+      uploadMbps: 2.4,
+      latencyMs: 68,
+    },
+  },
+  {
+    label: 'Drive-Test Scanner',
+    payload: {
+      siteName: 'I-80 Logistics Corridor Mile 14',
+      city: 'Sparks, NV',
+      environment: 'Outdoor',
+      zoneType: 'Highway / Fleet Corridor',
+      latitude: 39.5412,
+      longitude: -119.7211,
+      deviceVendor: 'PCTEL',
+      deviceModel: 'IBflex Scanner',
+      network: 'Carrier B',
+      rsrpDbm: -115,
+      sinrDb: 1.8,
+      downloadMbps: 9,
+      uploadMbps: 1.2,
+      latencyMs: 84,
+    },
+  },
+  {
+    label: 'Drone RF Probe',
+    payload: {
+      siteName: 'Columbia Basin Solar & Ag Field',
+      city: 'Pasco, WA',
+      environment: 'Campus',
+      zoneType: 'Outdoor Ag / Solar Farm',
+      latitude: 46.2396,
+      longitude: -119.1006,
+      deviceVendor: 'Third-Party UAV',
+      deviceModel: 'LTE/5G Drone Payload',
+      network: 'Carrier C',
+      rsrpDbm: -116,
+      sinrDb: 2.1,
+      downloadMbps: 11,
+      uploadMbps: 1.9,
+      latencyMs: 79,
+    },
+  },
+  {
+    label: 'Android Phone Logger',
+    payload: {
+      siteName: 'Cascade Regional Hospital Wing B',
+      city: 'Bend, OR',
+      environment: 'Indoor',
+      zoneType: 'Hospital Wing',
+      latitude: 44.0582,
+      longitude: -121.3153,
+      deviceVendor: 'G-NetTrack Pro',
+      deviceModel: 'Pixel 9 Pro',
+      network: 'Carrier A',
+      rsrpDbm: -109,
+      sinrDb: 4.0,
+      downloadMbps: 18,
+      uploadMbps: 3.1,
+      latencyMs: 55,
+    },
+  },
+];
+
+function UniversalDeviceIngest() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const ingest = useIngestDeviceReading();
+  const [payload, setPayload] = useState<DeviceIngestInput>(DEVICE_PRESETS[0].payload);
+  const [result, setResult] = useState<DeviceIngestResult | null>(null);
+
+  const send = () => {
+    ingest.mutate({ data: payload }, {
+      onSuccess: (res) => {
+        setResult(res);
+        qc.invalidateQueries({ queryKey: getListBuildingsQueryKey() });
+        qc.invalidateQueries({ queryKey: getListOpportunitiesQueryKey() });
+        qc.invalidateQueries({ queryKey: getGetPlatformSummaryQueryKey() });
+        toast({
+          title: `Score ${res.computedScore} (${res.band})`,
+          description: res.opportunityCreated ? 'Weak signal auto-flagged a new Alliance opportunity.' : 'Site updated in repository.',
+        });
+      },
+      onError: () => toast({ title: 'Ingest failed', variant: 'destructive' }),
+    });
+  };
+
+  return (
+    <div className="panel-ink p-6 md:p-8" data-testid="panel-universal-ingest">
+      <div className="flex flex-wrap justify-between items-start gap-4 mb-5">
+        <div>
+          <div className="eyebrow !text-amber flex items-center gap-1.5"><Radio size={12} /> Open hardware-agnostic ingestion API</div>
+          <h2 className="text-2xl md:text-3xl font-extrabold mt-1">Feed SignalScore from any RF device</h2>
+          <p className="text-sm text-[hsl(180_15%_72%)] mt-1 max-w-2xl">
+            Any equipment that captures signal strength — Xense, drive-test scanners, drones, Android logging apps, fixed Watch probes, or 5G gateways — can POST directly to <span className="font-mono text-amber">/api/ingest</span>. Readings scoring under 55 automatically create a private-network opportunity.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {DEVICE_PRESETS.map((p) => (
+            <button key={p.label} type="button" onClick={() => { setPayload(p.payload); setResult(null); }}
+              className={`px-3 py-1.5 rounded text-xs font-mono border transition-colors ${payload.siteName === p.payload.siteName ? 'bg-amber text-ink border-amber font-bold' : 'border-white/25 text-white/85 hover:border-amber'}`}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6 items-start">
+        <div className="space-y-3">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <input className="field !text-ink" placeholder="Site name" value={payload.siteName} onChange={(e) => setPayload({ ...payload, siteName: e.target.value })} />
+            <input className="field !text-ink" placeholder="City" value={payload.city} onChange={(e) => setPayload({ ...payload, city: e.target.value })} />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <select className="field !text-ink" value={payload.environment} onChange={(e) => setPayload({ ...payload, environment: e.target.value as DeviceIngestInput['environment'] })}>
+              <option>Indoor</option><option>Outdoor</option><option>Campus</option>
+            </select>
+            <input className="field !text-ink" placeholder="Device vendor" value={payload.deviceVendor} onChange={(e) => setPayload({ ...payload, deviceVendor: e.target.value })} />
+            <input className="field !text-ink" placeholder="Device model" value={payload.deviceModel} onChange={(e) => setPayload({ ...payload, deviceModel: e.target.value })} />
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            <input className="field !text-ink" placeholder="Network" value={payload.network} onChange={(e) => setPayload({ ...payload, network: e.target.value })} />
+            <input className="field !text-ink tnum" type="number" placeholder="RSRP dBm" value={payload.rsrpDbm} onChange={(e) => setPayload({ ...payload, rsrpDbm: Number(e.target.value) })} />
+            <input className="field !text-ink tnum" type="number" step="0.1" placeholder="SINR dB" value={payload.sinrDb} onChange={(e) => setPayload({ ...payload, sinrDb: Number(e.target.value) })} />
+            <input className="field !text-ink tnum" type="number" placeholder="DL Mbps" value={payload.downloadMbps} onChange={(e) => setPayload({ ...payload, downloadMbps: Number(e.target.value) })} />
+          </div>
+          <button type="button" className="btn btn-amber w-full" disabled={ingest.isPending} onClick={send} data-testid="button-send-ingest">
+            <Send size={15} /> {ingest.isPending ? 'Ingesting...' : 'Send live reading to POST /api/ingest'}
+          </button>
+          {result && (
+            <div className="rounded-md bg-white/10 border border-amber/50 p-4 text-sm" data-testid="status-ingest-result">
+              <div className="font-mono text-amber font-bold">HTTP 201 · Score {result.computedScore} ({result.band}) · {result.environment}</div>
+              <p className="text-white/90 mt-1">{result.message}</p>
+            </div>
+          )}
+        </div>
+        <div className="rounded-md bg-black/40 border border-white/15 p-4 font-mono text-xs text-white/85 overflow-x-auto">
+          <div className="text-amber mb-2">POST /api/ingest · Content-Type: application/json</div>
+          <pre className="whitespace-pre-wrap">{JSON.stringify(payload, null, 2)}</pre>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Portal() {
   const qc = useQueryClient();
   const list = useListSurveys();
@@ -210,8 +371,9 @@ export default function Portal() {
   const current = surveys.find((s) => s.id === sel) ?? surveys[0];
   return (
     <div>
-      <PageHead eyebrow="Private survey upload & report portal" title={<>Raw exports in.<br />Standard reports out.</>} sub="Upload a phone export or a written report. Review every extracted number, then save it to the record." />
+      <PageHead eyebrow="Universal survey upload & device ingestion portal" title={<>Any RF device in.<br />Scored opportunities out.</>} sub="Upload walk-test exports or stream indoor and outdoor readings directly from Xense, scanners, drones, phones, or gateways." />
       <div className="mx-auto max-w-7xl px-4 md:px-6 space-y-8">
+        <UniversalDeviceIngest />
         <Uploader />
         <div className="grid lg:grid-cols-[340px_1fr] gap-6 items-start">
           <div className="panel p-4">

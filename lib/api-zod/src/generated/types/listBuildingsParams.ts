@@ -5,6 +5,7 @@
  * SignalScore & IndoorSignal unified platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { ListBuildingsEnvironment } from './listBuildingsEnvironment';
 import type { ListBuildingsFilter } from './listBuildingsFilter';
 import type { ListBuildingsType } from './listBuildingsType';
 
@@ -12,4 +13,5 @@ export type ListBuildingsParams = {
   search?: string;
   type?: ListBuildingsType;
   filter?: ListBuildingsFilter;
+  environment?: ListBuildingsEnvironment;
 };

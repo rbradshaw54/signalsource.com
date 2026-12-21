@@ -15,6 +15,10 @@ export const buildingsTable = pgTable("buildings", {
   generalDescription: text("general_description").notNull(),
   city: text("city").notNull(),
   buildingType: text("building_type").notNull(), // Commercial | Residential
+  environment: text("environment").notNull().default("Indoor"), // Indoor | Outdoor | Campus
+  zoneType: text("zone_type"), // e.g. Office, Container Yard, Ag Corridor, Hospital
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
   streetAddressPrivate: text("street_address_private"),
   sharedBy: text("shared_by"), // null if uploaded by own company
   sharingLevel: text("sharing_level").notNull().default("summary"), // private | summary | full
@@ -73,6 +77,8 @@ export const allianceOpportunitiesTable = pgTable("alliance_opportunities", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   city: text("city").notNull(),
+  environment: text("environment").notNull().default("Indoor"), // Indoor | Outdoor | Campus
+  recommendedSolution: text("recommended_solution").notNull().default("Private 5G / CBRS"),
   summary: text("summary").notNull(),
   surveyStatus: text("survey_status").notNull(), // covered | needed | not_yet
   buildStatus: text("build_status").notNull(),

@@ -24,6 +24,7 @@ import {
   SimulateWatchEventParams,
   SimulateWatchEventBody,
   CreateInquiryBody,
+  IngestDeviceReadingBody,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -98,6 +99,7 @@ router.get("/buildings", async (req, res) => {
     .toLowerCase();
   const type = String(req.query.type || "All");
   const filter = String(req.query.filter || "All");
+  const environment = String(req.query.environment || "All");
 
   const [buildings, allSurveys] = await Promise.all([
     db.select().from(buildingsTable).orderBy(buildingsTable.id),
@@ -140,6 +142,10 @@ router.get("/buildings", async (req, res) => {
         generalDescription: b.generalDescription,
         city: b.city,
         buildingType: b.buildingType as "Commercial" | "Residential",
+        environment: (b.environment || "Indoor") as "Indoor" | "Outdoor" | "Campus",
+        zoneType: b.zoneType ?? null,
+        latitude: b.latitude ?? null,
+        longitude: b.longitude ?? null,
         sharedBy: b.sharedBy,
         sharingLevel: b.sharingLevel as "private" | "summary" | "full",
         showBuildingName: b.showBuildingName,
@@ -156,6 +162,7 @@ router.get("/buildings", async (req, res) => {
     })
     .filter((b) => {
       if (type !== "All" && b.buildingType !== type) return false;
+      if (environment !== "All" && b.environment !== environment) return false;
       if (filter === "Shared" && !b.sharedBy) return false;
       if (filter === "RetestDue" && !b.retestDue) return false;
       if (search) {
@@ -197,6 +204,10 @@ router.post("/buildings", async (req, res) => {
         `${data.buildingType} building in ${data.city}`,
       city: data.city,
       buildingType: data.buildingType,
+      environment: data.environment || "Indoor",
+      zoneType: data.zoneType || null,
+      latitude: data.latitude ?? null,
+      longitude: data.longitude ?? null,
       streetAddressPrivate: data.streetAddressPrivate || null,
       sharedBy: null,
       sharingLevel: data.sharingLevel || "private",
@@ -217,6 +228,10 @@ router.post("/buildings", async (req, res) => {
     generalDescription: created.generalDescription,
     city: created.city,
     buildingType: created.buildingType,
+    environment: created.environment || "Indoor",
+    zoneType: created.zoneType ?? null,
+    latitude: created.latitude ?? null,
+    longitude: created.longitude ?? null,
     sharedBy: created.sharedBy,
     sharingLevel: created.sharingLevel,
     showBuildingName: created.showBuildingName,
@@ -261,6 +276,10 @@ router.get("/buildings/:id", async (req, res) => {
     generalDescription: b.generalDescription,
     city: b.city,
     buildingType: b.buildingType,
+    environment: b.environment || "Indoor",
+    zoneType: b.zoneType ?? null,
+    latitude: b.latitude ?? null,
+    longitude: b.longitude ?? null,
     sharedBy: b.sharedBy,
     sharingLevel: b.sharingLevel,
     showBuildingName: b.showBuildingName,
@@ -319,6 +338,10 @@ router.patch("/buildings/:id/sharing", async (req, res) => {
     generalDescription: updated.generalDescription,
     city: updated.city,
     buildingType: updated.buildingType,
+    environment: updated.environment || "Indoor",
+    zoneType: updated.zoneType ?? null,
+    latitude: updated.latitude ?? null,
+    longitude: updated.longitude ?? null,
     sharedBy: updated.sharedBy,
     sharingLevel: updated.sharingLevel,
     showBuildingName: updated.showBuildingName,
@@ -438,6 +461,8 @@ router.get("/opportunities", async (req, res) => {
       id: o.id,
       title: o.title,
       city: o.city,
+      environment: o.environment || "Indoor",
+      recommendedSolution: o.recommendedSolution || "Private 5G / CBRS",
       summary: o.summary,
       surveyStatus: o.surveyStatus,
       buildStatus: o.buildStatus,
@@ -707,6 +732,142 @@ router.post("/inquiries", async (req, res) => {
     inquiryType: created.inquiryType,
     message: friendlyMessage,
     createdAt: created.createdAt.toISOString(),
+  });
+});
+
+// POST /api/ingest — Universal hardware-agnostic RF ingestion endpoint
+router.post("/ingest", async (req, res) => {
+  const parsed = IngestDeviceReadingBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const d = parsed.data;
+  const score =
+    computeRowScore({
+      network: d.network,
+      floor: d.zoneType || d.environment,
+      rsrpDbm: d.rsrpDbm,
+      sinrDb: d.sinrDb,
+      downloadMbps: d.downloadMbps,
+    }) ?? 1;
+
+  const scoreBand =
+    score >= 80 ? "Excellent" : score >= 60 ? "Good" : score >= 40 ? "Fair" : "Poor";
+  const today = new Date().toISOString().slice(0, 10);
+  const deviceLabel = `${d.deviceVendor} ${d.deviceModel}`.trim();
+
+  // Match existing site by name or create a new site
+  const [existing] = await db
+    .select()
+    .from(buildingsTable)
+    .where(sql`lower(${buildingsTable.name}) = lower(${d.siteName.trim()})`);
+
+  const netLower = d.network.toLowerCase();
+  const scorePatch: Partial<typeof buildingsTable.$inferInsert> = {};
+  if (netLower.includes("private") || netLower.includes("cbrs")) {
+    scorePatch.privateScore = score;
+  } else if (netLower.includes("carrier a") || netLower.includes("at&t")) {
+    scorePatch.carrierAScore = score;
+  } else if (netLower.includes("carrier b") || netLower.includes("verizon")) {
+    scorePatch.carrierBScore = score;
+  } else if (netLower.includes("carrier c") || netLower.includes("t-mobile")) {
+    scorePatch.carrierCScore = score;
+  } else {
+    scorePatch.carrierAScore = score;
+  }
+
+  let buildingId: number;
+  if (existing) {
+    await db
+      .update(buildingsTable)
+      .set({
+        ...scorePatch,
+        environment: d.environment,
+        zoneType: d.zoneType || existing.zoneType,
+        latitude: d.latitude ?? existing.latitude,
+        longitude: d.longitude ?? existing.longitude,
+        latestSurveyDate: today,
+        latestDevice: deviceLabel,
+      })
+      .where(eq(buildingsTable.id, existing.id));
+    buildingId = existing.id;
+  } else {
+    const [created] = await db
+      .insert(buildingsTable)
+      .values({
+        name: d.siteName.trim(),
+        generalDescription: `${d.environment} ${d.zoneType || "site"} fed via ${deviceLabel}`,
+        city: d.city.trim(),
+        buildingType: "Commercial",
+        environment: d.environment,
+        zoneType: d.zoneType || d.environment,
+        latitude: d.latitude ?? null,
+        longitude: d.longitude ?? null,
+        sharedBy: `${d.deviceVendor} feed`,
+        sharingLevel: "summary",
+        showBuildingName: true,
+        privateScore: scorePatch.privateScore ?? null,
+        carrierAScore: scorePatch.carrierAScore ?? null,
+        carrierBScore: scorePatch.carrierBScore ?? null,
+        carrierCScore: scorePatch.carrierCScore ?? null,
+        home5gMbps: null,
+        latestSurveyDate: today,
+        latestDevice: deviceLabel,
+      })
+      .returning();
+    buildingId = created.id;
+  }
+
+  await db.insert(buildingSurveysTable).values({
+    buildingId,
+    surveyDate: today,
+    device: deviceLabel,
+    pointsCount: 1,
+    privateScore: scorePatch.privateScore ?? score,
+  });
+
+  // Automatically flag a Private Network Opportunity when signal quality is weak (< 55)
+  let opportunityCreated = false;
+  let opportunityId: number | null = null;
+
+  if (score < 55) {
+    const recommendedSolution =
+      d.environment === "Outdoor"
+        ? "Outdoor Private 5G / CBRS Macro Fill-In"
+        : d.environment === "Campus"
+          ? "Hybrid Campus Private 5G / CBRS"
+          : "Indoor Private 5G / Neutral Host DAS";
+
+    const [opp] = await db
+      .insert(allianceOpportunitiesTable)
+      .values({
+        title: d.siteName.trim(),
+        city: d.city.trim(),
+        environment: d.environment,
+        recommendedSolution,
+        summary: `Auto-flagged from ${deviceLabel}: ${d.network} scored ${score} (${scoreBand}, ${d.rsrpDbm} dBm RSRP, ${d.downloadMbps} Mbps).`,
+        surveyStatus: "covered",
+        buildStatus: "needed",
+        manageStatus: "needed",
+      })
+      .returning();
+    opportunityCreated = true;
+    opportunityId = opp.id;
+  }
+
+  res.status(201).json({
+    buildingId,
+    siteName: d.siteName.trim(),
+    environment: d.environment,
+    computedScore: score,
+    band: scoreBand,
+    opportunityCreated,
+    opportunityId,
+    message: opportunityCreated
+      ? `Ingested from ${deviceLabel} (Score ${score} — ${scoreBand}). Weak signal automatically flagged a new ${d.environment} private-network opportunity.`
+      : `Ingested from ${deviceLabel} (Score ${score} — ${scoreBand}). Site record updated in repository.`,
   });
 });
 

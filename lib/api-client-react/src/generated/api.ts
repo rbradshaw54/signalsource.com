@@ -30,6 +30,8 @@ import type {
   BuildingRecord,
   BuildingSharingUpdate,
   DeleteResult,
+  DeviceIngestInput,
+  DeviceIngestResult,
   ErrorResponse,
   HealthStatus,
   InquiryInput,
@@ -1535,5 +1537,77 @@ export const useCreateInquiry = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateInquiryMutationOptions(options), queryClient);
+    }
+
+export const getIngestDeviceReadingUrl = () => {
+
+
+
+
+  return `/api/ingest`
+}
+
+/**
+ * @summary Universal hardware-agnostic signal ingestion endpoint for any RF device
+ */
+export const ingestDeviceReading = async (deviceIngestInput: DeviceIngestInput, options?: Parameters<typeof customFetch>[1]): Promise<DeviceIngestResult> => {
+
+  return customFetch<DeviceIngestResult>(getIngestDeviceReadingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(deviceIngestInput)
+  }
+);}
+
+
+
+
+
+export const getIngestDeviceReadingMutationKey = () => ['ingestDeviceReading'] as const;
+
+export const getIngestDeviceReadingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ingestDeviceReading>>, TError,IngestDeviceReadingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof ingestDeviceReading>>, TError,IngestDeviceReadingMutationVariables, TContext> => {
+
+const mutationKey = getIngestDeviceReadingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ingestDeviceReading>>, IngestDeviceReadingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  ingestDeviceReading(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IngestDeviceReadingMutationResult = NonNullable<Awaited<ReturnType<typeof ingestDeviceReading>>>
+    export type IngestDeviceReadingMutationBody = BodyType<DeviceIngestInput>
+    export type IngestDeviceReadingMutationError = ErrorType<unknown>
+    export type IngestDeviceReadingMutationVariables = {data: BodyType<DeviceIngestInput>}
+
+    /** @summary Universal hardware-agnostic signal ingestion endpoint for any RF device */
+export const useIngestDeviceReading = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ingestDeviceReading>>, TError,IngestDeviceReadingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof ingestDeviceReading>>,
+        TError,
+        IngestDeviceReadingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIngestDeviceReadingMutationOptions(options), queryClient);
     }
 

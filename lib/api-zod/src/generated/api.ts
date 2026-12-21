@@ -37,7 +37,8 @@ export const GetPlatformSummaryResponse = zod.object({
 export const ListBuildingsQueryParams = zod.object({
   "search": zod.coerce.string().optional(),
   "type": zod.enum(['All', 'Commercial', 'Residential']).optional(),
-  "filter": zod.enum(['All', 'Shared', 'RetestDue']).optional()
+  "filter": zod.enum(['All', 'Shared', 'RetestDue']).optional(),
+  "environment": zod.enum(['All', 'Indoor', 'Outdoor', 'Campus']).optional()
 })
 
 export const ListBuildingsResponseItem = zod.object({
@@ -46,6 +47,10 @@ export const ListBuildingsResponseItem = zod.object({
   "generalDescription": zod.string(),
   "city": zod.string(),
   "buildingType": zod.enum(['Commercial', 'Residential']),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "zoneType": zod.string().nullable(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
   "sharedBy": zod.string().nullable(),
   "sharingLevel": zod.enum(['private', 'summary', 'full']),
   "showBuildingName": zod.boolean(),
@@ -82,6 +87,10 @@ export const CreateBuildingBody = zod.object({
   "generalDescription": zod.string().optional(),
   "city": zod.string().min(createBuildingBodyCityMin),
   "buildingType": zod.enum(['Commercial', 'Residential']),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']).optional(),
+  "zoneType": zod.string().optional(),
+  "latitude": zod.number().nullish(),
+  "longitude": zod.number().nullish(),
   "streetAddressPrivate": zod.string().optional(),
   "sharingLevel": zod.enum(['private', 'summary', 'full']).optional(),
   "showBuildingName": zod.boolean().optional(),
@@ -94,6 +103,10 @@ export const CreateBuildingResponse = zod.object({
   "generalDescription": zod.string(),
   "city": zod.string(),
   "buildingType": zod.enum(['Commercial', 'Residential']),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "zoneType": zod.string().nullable(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
   "sharedBy": zod.string().nullable(),
   "sharingLevel": zod.enum(['private', 'summary', 'full']),
   "showBuildingName": zod.boolean(),
@@ -128,6 +141,10 @@ export const GetBuildingResponse = zod.object({
   "generalDescription": zod.string(),
   "city": zod.string(),
   "buildingType": zod.enum(['Commercial', 'Residential']),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "zoneType": zod.string().nullable(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
   "sharedBy": zod.string().nullable(),
   "sharingLevel": zod.enum(['private', 'summary', 'full']),
   "showBuildingName": zod.boolean(),
@@ -167,6 +184,10 @@ export const UpdateBuildingSharingResponse = zod.object({
   "generalDescription": zod.string(),
   "city": zod.string(),
   "buildingType": zod.enum(['Commercial', 'Residential']),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "zoneType": zod.string().nullable(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
   "sharedBy": zod.string().nullable(),
   "sharingLevel": zod.enum(['private', 'summary', 'full']),
   "showBuildingName": zod.boolean(),
@@ -298,6 +319,8 @@ export const ListOpportunitiesResponseItem = zod.object({
   "id": zod.int(),
   "title": zod.string(),
   "city": zod.string(),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "recommendedSolution": zod.string(),
   "summary": zod.string(),
   "surveyStatus": zod.enum(['covered', 'needed', 'not_yet']),
   "buildStatus": zod.enum(['covered', 'needed', 'not_yet']),
@@ -436,6 +459,50 @@ export const CreateInquiryResponse = zod.object({
   "inquiryType": zod.string(),
   "message": zod.string(),
   "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Universal hardware-agnostic signal ingestion endpoint for any RF device
+ */
+export const ingestDeviceReadingBodySiteNameMin = 1;
+
+export const ingestDeviceReadingBodyCityMin = 1;
+
+export const ingestDeviceReadingBodyDeviceVendorMin = 1;
+
+export const ingestDeviceReadingBodyDeviceModelMin = 1;
+
+export const ingestDeviceReadingBodyNetworkMin = 1;
+
+
+
+export const IngestDeviceReadingBody = zod.object({
+  "siteName": zod.string().min(ingestDeviceReadingBodySiteNameMin),
+  "city": zod.string().min(ingestDeviceReadingBodyCityMin),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "zoneType": zod.string().optional(),
+  "latitude": zod.number().nullish(),
+  "longitude": zod.number().nullish(),
+  "deviceVendor": zod.string().min(ingestDeviceReadingBodyDeviceVendorMin),
+  "deviceModel": zod.string().min(ingestDeviceReadingBodyDeviceModelMin),
+  "network": zod.string().min(ingestDeviceReadingBodyNetworkMin),
+  "rsrpDbm": zod.number(),
+  "sinrDb": zod.number(),
+  "downloadMbps": zod.number(),
+  "uploadMbps": zod.number().nullish(),
+  "latencyMs": zod.number().nullish()
+})
+
+export const IngestDeviceReadingResponse = zod.object({
+  "buildingId": zod.int(),
+  "siteName": zod.string(),
+  "environment": zod.enum(['Indoor', 'Outdoor', 'Campus']),
+  "computedScore": zod.int(),
+  "band": zod.string(),
+  "opportunityCreated": zod.boolean(),
+  "opportunityId": zod.int().nullable(),
+  "message": zod.string()
 })
 
 

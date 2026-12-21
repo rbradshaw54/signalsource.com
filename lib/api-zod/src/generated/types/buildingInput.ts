@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { BuildingInputBuildingType } from './buildingInputBuildingType';
+import type { BuildingInputEnvironment } from './buildingInputEnvironment';
 import type { BuildingInputSharingLevel } from './buildingInputSharingLevel';
 
 export interface BuildingInput {
@@ -15,6 +16,12 @@ export interface BuildingInput {
   /** @minLength 1 */
   city: string;
   buildingType: BuildingInputBuildingType;
+  environment?: BuildingInputEnvironment;
+  zoneType?: string;
+  /** @nullable */
+  latitude?: number | null;
+  /** @nullable */
+  longitude?: number | null;
   streetAddressPrivate?: string;
   sharingLevel?: BuildingInputSharingLevel;
   showBuildingName?: boolean;

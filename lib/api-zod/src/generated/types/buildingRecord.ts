@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { BuildingRecordBuildingType } from './buildingRecordBuildingType';
+import type { BuildingRecordEnvironment } from './buildingRecordEnvironment';
 import type { BuildingRecordSharingLevel } from './buildingRecordSharingLevel';
 import type { SurveyHistoryEntry } from './surveyHistoryEntry';
 
@@ -15,6 +16,13 @@ export interface BuildingRecord {
   generalDescription: string;
   city: string;
   buildingType: BuildingRecordBuildingType;
+  environment: BuildingRecordEnvironment;
+  /** @nullable */
+  zoneType: string | null;
+  /** @nullable */
+  latitude: number | null;
+  /** @nullable */
+  longitude: number | null;
   /** @nullable */
   sharedBy: string | null;
   sharingLevel: BuildingRecordSharingLevel;

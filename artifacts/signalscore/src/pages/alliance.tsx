@@ -28,9 +28,13 @@ function Opportunities() {
         : (q.data ?? []).length === 0 ? <div className="panel p-8 text-center text-muted-foreground">No open opportunities for this role right now.</div>
         : <div className="grid md:grid-cols-2 gap-4">{(q.data ?? []).map((o) => (
           <div key={o.id} className="panel p-5 hover:-translate-y-0.5 transition-transform" data-testid={`card-opportunity-${o.id}`}>
-            <div className="eyebrow flex items-center gap-1"><MapPin size={11} />{o.city}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="eyebrow flex items-center gap-1"><MapPin size={11} />{o.city}</div>
+              <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded ${o.environment === 'Outdoor' ? 'bg-teal text-white' : o.environment === 'Campus' ? 'bg-ink text-amber' : 'bg-muted text-ink'}`}>{o.environment}</span>
+            </div>
             <div className="font-display text-xl font-bold mt-1">{o.title}</div>
-            <p className="text-sm text-muted-foreground mt-1">{o.summary}</p>
+            <div className="text-xs font-mono text-teal font-semibold mt-0.5">{o.recommendedSolution}</div>
+            <p className="text-sm text-muted-foreground mt-1.5">{o.summary}</p>
             <div className="grid grid-cols-3 gap-2 mt-4">
               {([['Survey', o.surveyStatus], ['Build', o.buildStatus], ['Manage', o.manageStatus]] as const).map(([k, s]) => (
                 <div key={k} className={`rounded px-2 py-1.5 text-xs ${stStyle[s]}`}><div className="font-mono uppercase text-[10px] opacity-80">{k}</div><div className="font-semibold">{stLabel[s]}</div></div>
@@ -140,7 +144,7 @@ function MembershipForm() {
 export default function Alliance() {
   return (
     <div>
-      <PageHead eyebrow="IndoorSignal Alliance" title={<>Survey. Build.<br />Manage. Together.</>} sub="An open network of independent teams who measure, fix and run indoor wireless. Shared standards, shared data, no pay-to-rank." />
+      <PageHead eyebrow="Indoor & Outdoor Private Network Alliance" title={<>Find dead zones.<br />Win builds together.</>} sub="Macro carriers are saturated and cutting spend. Independent integrators use shared indoor and outdoor weak-signal data to discover real private 5G, CBRS, and neutral-host opportunities." />
       <div className="mx-auto max-w-7xl px-4 md:px-6 space-y-16">
         <section className="grid md:grid-cols-[1.5fr_1fr] gap-4">
           <div className="panel-ink p-8">

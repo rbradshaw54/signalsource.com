@@ -75,6 +75,12 @@ paths:
           schema:
             type: string
             enum: [All, Shared, RetestDue]
+        - name: environment
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [All, Indoor, Outdoor, Campus]
       responses:
         "200":
           description: List of buildings
@@ -333,6 +339,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/InquiryRecord"
 
+  /ingest:
+    post:
+      operationId: ingestDeviceReading
+      tags: [surveys]
+      summary: Universal hardware-agnostic signal ingestion endpoint for any RF device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceIngestInput"
+      responses:
+        "201":
+          description: Reading ingested and scored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceIngestResult"
+
 components:
   schemas:
     HealthStatus:
@@ -422,6 +447,15 @@ components:
         buildingType:
           type: string
           enum: [Commercial, Residential]
+        environment:
+          type: string
+          enum: [Indoor, Outdoor, Campus]
+        zoneType:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
         sharedBy:
           type: ["string", "null"]
         sharingLevel:
@@ -455,6 +489,10 @@ components:
         - generalDescription
         - city
         - buildingType
+        - environment
+        - zoneType
+        - latitude
+        - longitude
         - sharedBy
         - sharingLevel
         - showBuildingName
@@ -482,6 +520,15 @@ components:
         buildingType:
           type: string
           enum: [Commercial, Residential]
+        environment:
+          type: string
+          enum: [Indoor, Outdoor, Campus]
+        zoneType:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
         streetAddressPrivate:
           type: string
         sharingLevel:
@@ -606,6 +653,11 @@ components:
           type: string
         city:
           type: string
+        environment:
+          type: string
+          enum: [Indoor, Outdoor, Campus]
+        recommendedSolution:
+          type: string
         summary:
           type: string
         surveyStatus:
@@ -621,6 +673,8 @@ components:
         - id
         - title
         - city
+        - environment
+        - recommendedSolution
         - summary
         - surveyStatus
         - buildStatus
@@ -819,3 +873,81 @@ components:
         - inquiryType
         - message
         - createdAt
+
+    DeviceIngestInput:
+      type: object
+      properties:
+        siteName:
+          type: string
+          minLength: 1
+        city:
+          type: string
+          minLength: 1
+        environment:
+          type: string
+          enum: [Indoor, Outdoor, Campus]
+        zoneType:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        deviceVendor:
+          type: string
+          minLength: 1
+        deviceModel:
+          type: string
+          minLength: 1
+        network:
+          type: string
+          minLength: 1
+        rsrpDbm:
+          type: number
+        sinrDb:
+          type: number
+        downloadMbps:
+          type: number
+        uploadMbps:
+          type: ["number", "null"]
+        latencyMs:
+          type: ["number", "null"]
+      required:
+        - siteName
+        - city
+        - environment
+        - deviceVendor
+        - deviceModel
+        - network
+        - rsrpDbm
+        - sinrDb
+        - downloadMbps
+
+    DeviceIngestResult:
+      type: object
+      properties:
+        buildingId:
+          type: integer
+        siteName:
+          type: string
+        environment:
+          type: string
+          enum: [Indoor, Outdoor, Campus]
+        computedScore:
+          type: integer
+        band:
+          type: string
+        opportunityCreated:
+          type: boolean
+        opportunityId:
+          type: ["integer", "null"]
+        message:
+          type: string
+      required:
+        - buildingId
+        - siteName
+        - environment
+        - computedScore
+        - band
+        - opportunityCreated
+        - opportunityId
+        - message
