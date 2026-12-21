@@ -6,6 +6,7 @@ import { scoreColor, scoreText, band } from '@/lib/signal';
 const NAV = [
   { href: '/', label: 'Overview' },
   { href: '/repository', label: 'Repository' },
+  { href: '/perf', label: 'Perf Test' },
   { href: '/portal', label: 'Survey Portal' },
   { href: '/home-app', label: 'Home 5G' },
   { href: '/watch', label: 'Watch' },
@@ -17,8 +18,8 @@ export function Logo() {
     <Link href="/" className="flex items-center gap-2.5" data-testid="link-home-logo">
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden>
         <rect x="1" y="1" width="28" height="28" rx="5" fill="hsl(var(--ink))" />
-        <rect x="6" y="18" width="4" height="6" fill="hsl(187 50% 40%)" />
-        <rect x="13" y="13" width="4" height="11" fill="hsl(60 70% 50%)" />
+        <rect x="6" y="18" width="4" height="6" fill="hsl(220 9% 56%)" />
+        <rect x="13" y="13" width="4" height="11" fill="hsl(28 89% 67%)" />
         <rect x="20" y="7" width="4" height="17" fill="hsl(var(--amber))" />
       </svg>
       <span className="font-display text-[1.15rem] font-extrabold tracking-tight text-ink">
@@ -67,10 +68,10 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="mt-24 panel-ink rounded-none border-x-0 border-b-0">
         <div className="mx-auto max-w-7xl px-6 py-10 flex flex-col md:flex-row justify-between gap-6 text-sm">
           <div>
-            <div className="font-display text-xl font-extrabold">SignalScore <span className="text-amber">/ IndoorSignal</span></div>
-            <p className="mt-2 max-w-md text-[hsl(180_15%_70%)]">The measured record of how wireless actually performs inside buildings. Built by Autonomous Systems. Nobody can buy a better score.</p>
+            <div className="font-display text-xl font-extrabold">SignalScore <span className="text-amber">/ Autonomous Systems</span></div>
+            <p className="mt-2 max-w-md text-[hsl(220_9%_72%)]">The measured record of how wireless actually performs indoors and outdoors. Built by Autonomous Systems. Nobody can buy a better score.</p>
           </div>
-          <div className="eyebrow !text-[hsl(180_15%_60%)]">Scores 1-100 / RSRP 40 / SINR 30 / Speed 30</div>
+          <div className="eyebrow !text-[hsl(220_9%_62%)]">Scores 1-100 / RSRP 40 / SINR 30 / Speed 30</div>
         </div>
       </footer>
     </div>
@@ -95,7 +96,7 @@ export function ScoreChip({ score, size = 'md', testId }: { score: number | null
   return (
     <div data-testid={testId} title={score == null ? 'No data' : band(score)}
       className={`${dims} shrink-0 rounded-md grid place-items-center font-mono font-bold`}
-      style={{ background: scoreColor(score), color: scoreText(score), boxShadow: score != null && score >= 70 ? `0 0 0 1px hsl(41 96% 45% / .5), 0 6px 18px -6px ${scoreColor(score)}` : undefined }}>
+      style={{ background: scoreColor(score), color: scoreText(score), boxShadow: score != null && score >= 70 ? `0 0 0 1px hsl(24 94% 50% / .45), 0 6px 18px -6px ${scoreColor(score)}` : undefined }}>
       {score == null ? '--' : Math.round(score)}
     </div>
   );

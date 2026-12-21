@@ -46,11 +46,11 @@ function Detail({ id }: { id: number }) {
   const sorted = [...b.surveys].sort((a, c) => a.surveyDate.localeCompare(c.surveyDate));
   return (
     <div className="panel overflow-hidden" data-testid="panel-building-detail">
-      <div className="bg-ink text-[hsl(44_40%_94%)] p-6 flex justify-between gap-4">
+      <div className="bg-ink text-[hsl(0_0%_98%)] p-6 flex justify-between gap-4">
         <div>
           <div className="eyebrow !text-amber">{b.environment}{b.zoneType ? ` / ${b.zoneType}` : ''} / {b.buildingType} / {b.city}</div>
           <h2 className="text-3xl font-extrabold mt-1" data-testid="text-building-name">{b.name}</h2>
-          <p className="text-sm text-[hsl(180_15%_72%)] mt-1">{b.generalDescription}</p>
+          <p className="text-sm text-[hsl(220_9%_72%)] mt-1">{b.generalDescription}</p>
           {b.latitude != null && b.longitude != null && (
             <div className="text-xs font-mono text-amber/90 mt-1.5">GPS {b.latitude.toFixed(4)}, {b.longitude.toFixed(4)}</div>
           )}

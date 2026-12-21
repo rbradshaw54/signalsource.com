@@ -1,4 +1,5 @@
-import { Router, type IRouter } from "express";
+import express, { Router, type IRouter } from "express";
+import crypto from "crypto";
 import { db } from "@workspace/db";
 import {
   buildingsTable,
@@ -870,5 +871,39 @@ router.post("/ingest", async (req, res) => {
       : `Ingested from ${deviceLabel} (Score ${score} — ${scoreBand}). Site record updated in repository.`,
   });
 });
+
+const PERF_BUFFER = crypto.randomBytes(4 * 1024 * 1024);
+
+// GET /api/perf/ping — ultra-lightweight latency & jitter probe
+router.get("/perf/ping", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.json({ t: Date.now() });
+});
+
+// GET /api/perf/download — non-compressible binary payload for live browser download test
+router.get("/perf/download", (req, res) => {
+  const requested = Number(req.query.bytes) || 2 * 1024 * 1024;
+  const size = Math.max(65536, Math.min(PERF_BUFFER.length, Math.floor(requested)));
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Content-Type", "application/octet-stream");
+  res.setHeader("Content-Length", String(size));
+  res.send(PERF_BUFFER.subarray(0, size));
+});
+
+// POST /api/perf/upload — binary upload sink for live browser uplink test
+router.post(
+  "/perf/upload",
+  express.raw({ type: "*/*", limit: "6mb" }),
+  (req, res) => {
+    const receivedBytes = Buffer.isBuffer(req.body)
+      ? req.body.length
+      : typeof req.body === "string"
+        ? Buffer.byteLength(req.body)
+        : 0;
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.json({ receivedBytes, serverTime: Date.now() });
+  },
+);
 
 export default router;

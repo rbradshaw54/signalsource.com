@@ -9,7 +9,10 @@ const SPOTS = [
   { id: 'living', name: 'Living Room Shelf', mbps: 48, x: 150, y: 222 },
   { id: 'base', name: 'Basement', mbps: 11, x: 260, y: 312 },
 ];
-const shade = (m: number) => { const t = Math.min(1, m / 212); return `hsl(${192 - t * 151} ${55 + t * 41}% ${16 + t * 46}%)`; };
+const shade = (m: number) => {
+  const t = Math.min(1, m / 212);
+  return `hsl(${Math.round(22 + t * 8)} ${Math.round(35 + t * 60)}% ${Math.round(20 + t * 36)}%)`;
+};
 
 export default function HomeApp() {
   const [cur, setCur] = useState('living');
@@ -23,27 +26,27 @@ export default function HomeApp() {
       <div className="mx-auto max-w-7xl px-4 md:px-6 grid lg:grid-cols-[1.4fr_1fr] gap-6">
         <div className="panel-ink p-4 md:p-6">
           <svg viewBox="0 0 480 370" className="w-full h-auto">
-            <polygon points="60,70 240,10 420,70" fill="hsl(190 40% 16%)" stroke="hsl(190 40% 28%)" />
-            <g stroke="hsl(192 55% 9%)" strokeWidth="2">
+            <polygon points="60,70 240,10 420,70" fill="hsl(220 12% 16%)" stroke="hsl(220 12% 28%)" />
+            <g stroke="hsl(220 14% 7%)" strokeWidth="2">
               <rect x="60" y="70" width="240" height="90" fill={shade(71)} />
               <rect x="300" y="70" width="120" height="90" fill={shade(212)} />
               <rect x="60" y="160" width="200" height="100" fill={shade(48)} />
               <rect x="260" y="160" width="160" height="100" fill={shade(96)} />
               <rect x="60" y="260" width="360" height="80" fill={shade(11)} />
             </g>
-            <rect x="416" y="90" width="8" height="40" fill="hsl(44 60% 90%)" />
-            <rect x="416" y="190" width="8" height="36" fill="hsl(44 60% 90%)" />
-            <text x="470" y="60" fontSize="10" fill="hsl(41 96% 56%)" fontFamily="JetBrains Mono" textAnchor="end">TOWER EAST</text>
-            <path d="M440 70 L470 40" stroke="hsl(41 96% 56%)" strokeDasharray="3 3" />
+            <rect x="416" y="90" width="8" height="40" fill="hsl(0 0% 94%)" />
+            <rect x="416" y="190" width="8" height="36" fill="hsl(0 0% 94%)" />
+            <text x="470" y="60" fontSize="10" fill="hsl(24 94% 54%)" fontFamily="JetBrains Mono" textAnchor="end">TOWER EAST</text>
+            <path d="M440 70 L470 40" stroke="hsl(24 94% 54%)" strokeDasharray="3 3" />
             {SPOTS.map((s) => (
               <g key={s.id} onClick={() => setCur(s.id)} className="cursor-pointer" data-testid={`spot-${s.id}`}>
-                <circle cx={s.x} cy={s.y} r={cur === s.id ? 16 : 10} fill={cur === s.id ? 'hsl(192 62% 11%)' : 'hsl(44 50% 96% / .85)'} stroke="hsl(41 96% 56%)" strokeWidth="2" style={{ transition: 'r .25s' }} />
-                {cur === s.id && <circle cx={s.x} cy={s.y} r="24" fill="none" stroke="hsl(41 96% 56%)" className="pulse-dot" />}
-                <text x={s.x} y={s.y + 32} textAnchor="middle" fontSize="11" fontFamily="JetBrains Mono" fontWeight="700" fill="hsl(44 50% 96%)">{s.mbps} Mbps</text>
+                <circle cx={s.x} cy={s.y} r={cur === s.id ? 16 : 10} fill={cur === s.id ? 'hsl(220 14% 7%)' : 'hsl(0 0% 98% / .9)'} stroke="hsl(24 94% 54%)" strokeWidth="2" style={{ transition: 'r .25s' }} />
+                {cur === s.id && <circle cx={s.x} cy={s.y} r="24" fill="none" stroke="hsl(24 94% 54%)" className="pulse-dot" />}
+                <text x={s.x} y={s.y + 32} textAnchor="middle" fontSize="11" fontFamily="JetBrains Mono" fontWeight="700" fill="hsl(0 0% 98%)">{s.mbps} Mbps</text>
               </g>
             ))}
           </svg>
-          <div className="text-sm text-[hsl(180_15%_70%)] mt-2">Gateway at: <span className="text-amber font-semibold" data-testid="text-current-spot">{spot.name}</span></div>
+          <div className="text-sm text-[hsl(220_9%_70%)] mt-2">Gateway at: <span className="text-amber font-semibold" data-testid="text-current-spot">{spot.name}</span></div>
         </div>
         <div className="flex flex-col gap-4">
           <div className="panel p-6">
@@ -83,7 +86,7 @@ export default function HomeApp() {
           <div>
             <div className="eyebrow !text-amber">White-label for ISPs</div>
             <h3 className="text-2xl font-extrabold mt-1">Ship SignalScore Home under your brand.</h3>
-            <p className="text-[hsl(180_15%_72%)] mt-2 max-w-2xl">Fixed wireless providers embed the placement simulator in onboarding. Fewer truck rolls, fewer "slow internet" tickets in week one, and placement data that maps where your coverage really lands indoors.</p>
+            <p className="text-[hsl(220_9%_72%)] mt-2 max-w-2xl">Fixed wireless providers embed the placement simulator in onboarding. Fewer truck rolls, fewer "slow internet" tickets in week one, and placement data that maps where your coverage really lands indoors.</p>
           </div>
         </div>
       </div>

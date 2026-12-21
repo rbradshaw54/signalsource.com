@@ -70,7 +70,7 @@ function Trial() {
   const [f, setF] = useState({ name: '', company: '', email: '', buildingsCount: '1' });
   const [done, setDone] = useState<string | null>(null);
   const submit = (e: FormEvent) => { e.preventDefault(); create.mutate({ data: { inquiryType: 'watch_trial', ...f, interest: 'SignalScore Watch' } }, { onSuccess: (r) => setDone(r.message) }); };
-  if (done) return <div className="panel-ink p-8"><Check className="text-amber" /><div className="font-display text-2xl font-bold mt-2">You are in.</div><p className="text-[hsl(180_15%_72%)] mt-1" data-testid="text-trial-success">{done}</p></div>;
+  if (done) return <div className="panel-ink p-8"><Check className="text-amber" /><div className="font-display text-2xl font-bold mt-2">You are in.</div><p className="text-[hsl(220_9%_72%)] mt-1" data-testid="text-trial-success">{done}</p></div>;
   return (
     <form onSubmit={submit} className="panel-ink p-8 space-y-3">
       <div className="font-display text-2xl font-bold">Start a free month</div>
@@ -116,13 +116,13 @@ export default function Watch() {
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data}>
-                  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(41 96% 56%)" stopOpacity={0.7} /><stop offset="100%" stopColor="hsl(41 96% 56%)" stopOpacity={0.05} /></linearGradient></defs>
-                  <CartesianGrid stroke="hsl(184 20% 85%)" vertical={false} />
+                  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(24 94% 54%)" stopOpacity={0.7} /><stop offset="100%" stopColor="hsl(24 94% 54%)" stopOpacity={0.05} /></linearGradient></defs>
+                  <CartesianGrid stroke="hsl(220 11% 86%)" vertical={false} />
                   <XAxis dataKey="t" tick={{ fontSize: 10, fontFamily: 'JetBrains Mono' }} interval="preserveStartEnd" />
                   <YAxis domain={[0, 340]} tick={{ fontSize: 10, fontFamily: 'JetBrains Mono' }} width={36} />
-                  <Tooltip contentStyle={{ background: 'hsl(192 62% 11%)', border: 0, color: '#f6f0dc', fontFamily: 'JetBrains Mono', fontSize: 12 }} />
-                  <ReferenceLine y={plan} stroke="hsl(187 68% 22%)" strokeDasharray="5 4" label={{ value: `Plan ${plan}`, fontSize: 10, fill: 'hsl(187 68% 22%)', position: 'insideTopRight' }} />
-                  <Area type="monotone" dataKey="mbps" stroke="hsl(36 90% 45%)" strokeWidth={2} fill="url(#g)" />
+                  <Tooltip contentStyle={{ background: 'hsl(220 14% 7%)', border: 0, color: '#ffffff', fontFamily: 'JetBrains Mono', fontSize: 12 }} />
+                  <ReferenceLine y={plan} stroke="hsl(24 91% 48%)" strokeDasharray="5 4" label={{ value: `Plan ${plan}`, fontSize: 10, fill: 'hsl(24 91% 48%)', position: 'insideTopRight' }} />
+                  <Area type="monotone" dataKey="mbps" stroke="hsl(24 91% 48%)" strokeWidth={2} fill="url(#g)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -135,14 +135,14 @@ export default function Watch() {
           <div className="flex flex-col gap-4">
             <div className="panel-ink p-6">
               <div className="eyebrow !text-amber">Live demo controls</div>
-              {locs.isLoading ? <Sk className="h-20 mt-3 !bg-[hsl(190_40%_20%)]" /> : loc ? (
+              {locs.isLoading ? <Sk className="h-20 mt-3 !bg-[hsl(220_12%_20%)]" /> : loc ? (
                 <>
                   <div className="flex items-center gap-2 mt-2"><span className={`h-2.5 w-2.5 rounded-full ${statColor[loc.status]} pulse-dot`} /><span className="font-bold" data-testid="text-watch-status">{loc.name}: {loc.status.toUpperCase()}</span></div>
-                  <p className="text-sm text-[hsl(180_15%_72%)]">{loc.statusDetail} / {loc.currentMbps} Mbps now</p>
+                  <p className="text-sm text-[hsl(220_9%_72%)]">{loc.statusDetail} / {loc.currentMbps} Mbps now</p>
                   <div className="grid grid-cols-1 gap-2 mt-4">
                     <button className="btn bg-destructive text-white" disabled={sim.isPending} onClick={() => run('outage')} data-testid="button-simulate-outage"><Zap size={14} /> Simulate Outage</button>
                     <button className="btn btn-amber" disabled={sim.isPending} onClick={() => run('slow_wifi')} data-testid="button-simulate-slow"><WifiOff size={14} /> Simulate Slow Wi-Fi</button>
-                    <button className="btn bg-[hsl(190_40%_22%)] text-white" disabled={sim.isPending} onClick={() => run('restore')} data-testid="button-restore"><RotateCcw size={14} /> Restore Online</button>
+                    <button className="btn bg-[hsl(220_12%_22%)] text-white" disabled={sim.isPending} onClick={() => run('restore')} data-testid="button-restore"><RotateCcw size={14} /> Restore Online</button>
                   </div>
                 </>
               ) : <p className="text-sm mt-2">No locations configured.</p>}
@@ -190,7 +190,7 @@ export default function Watch() {
             <h2 className="text-3xl font-extrabold text-ink mb-4">Transparent pricing</h2>
             <div className="grid sm:grid-cols-3 gap-0 border border-ink/20 rounded-lg overflow-hidden">
               {[['Single location', '$15', '/mo', 'Sensor, 24/7 speed log, alerts, ISP reports.'], ['Multi-location', '$12', '/mo each', '3 or more sites, one dashboard, rollup reports.'], ['Backup check', '$5', '/mo add-on', 'Weekly cell & 5G failover readiness test by carrier.']].map(([t, p, u, d], i) => (
-                <div key={t} className={`p-6 ${i === 1 ? 'bg-ink text-[hsl(44_40%_94%)]' : 'bg-[hsl(var(--paper))]'} ${i ? 'sm:border-l border-ink/20' : ''}`}>
+                <div key={t} className={`p-6 ${i === 1 ? 'bg-ink text-[hsl(0_0%_98%)]' : 'bg-[hsl(var(--paper))]'} ${i ? 'sm:border-l border-ink/20' : ''}`}>
                   <div className={`eyebrow ${i === 1 ? '!text-amber' : ''}`}>{t}</div>
                   <div className="mt-2"><span className="tnum text-4xl font-bold">{p}</span><span className="text-sm opacity-70"> {u}</span></div>
                   <p className="text-sm opacity-75 mt-2">{d}</p>

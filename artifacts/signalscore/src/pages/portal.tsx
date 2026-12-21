@@ -154,17 +154,17 @@ function ReportGen({ survey }: { survey: StoredSurvey }) {
   const summary = `${survey.buildingName} (${survey.surveyDate}, ${survey.deviceUsed}): ${passing.length}/${rows.length} floor-network results meet RSRP >= ${t.rsrp} dBm and SINR >= ${t.sinr} dB (${passPct.toFixed(1)}%). Target ${t.pass}%: ${ok ? 'PASS' : 'FAIL'}.`;
   const csv = ['network,floor,rsrp_dbm,sinr_db,rsrq_db,download_mbps,upload_mbps,latency_ms,coverage_pct,score', ...rows.map((r) => [r.network, r.floor, r.rsrpDbm, r.sinrDb, r.rsrqDb, r.downloadMbps, r.uploadMbps, r.latencyMs, r.coveragePct, r.score].map((x) => x ?? '').join(','))].join('\n');
   const dl = (content: string, name: string, type: string) => { const u = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a'); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); };
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>SignalScore Report - ${survey.buildingName}</title><style>body{font-family:system-ui;background:#f6f3ea;color:#0b2a30;padding:40px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #c9d6d4;padding:6px 10px;text-align:left}h1{margin:0}.b{background:#0b2a30;color:#f7c434;padding:16px}</style></head><body><div class="b"><h1>SignalScore Engineering Report</h1><p>${survey.buildingName} / ${survey.surveyDate} / ${survey.deviceUsed}</p></div><p>${summary}</p><table><tr><th>Network</th><th>Floor</th><th>RSRP</th><th>SINR</th><th>DL</th><th>Score</th></tr>${rows.map((r) => `<tr><td>${r.network}</td><td>${r.floor}</td><td>${r.rsrpDbm ?? ''}</td><td>${r.sinrDb ?? ''}</td><td>${r.downloadMbps ?? ''}</td><td>${r.score ?? ''}</td></tr>`).join('')}</table></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>SignalScore Report - ${survey.buildingName}</title><style>body{font-family:system-ui;background:#f4f5f7;color:#0f1115;padding:40px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d4d7dc;padding:6px 10px;text-align:left}h1{margin:0}.b{background:#0f1115;color:#f47521;padding:16px}</style></head><body><div class="b"><h1>SignalScore Engineering Report</h1><p>${survey.buildingName} / ${survey.surveyDate} / ${survey.deviceUsed}</p></div><p>${summary}</p><table><tr><th>Network</th><th>Floor</th><th>RSRP</th><th>SINR</th><th>DL</th><th>Score</th></tr>${rows.map((r) => `<tr><td>${r.network}</td><td>${r.floor}</td><td>${r.rsrpDbm ?? ''}</td><td>${r.sinrDb ?? ''}</td><td>${r.downloadMbps ?? ''}</td><td>${r.score ?? ''}</td></tr>`).join('')}</table></body></html>`;
   const max = Math.max(1, ...dist.map((d) => d.n));
   return (
     <div className="panel overflow-hidden" data-testid="panel-report">
-      <div className="bg-ink text-[hsl(44_40%_94%)] p-6 flex flex-wrap justify-between gap-4">
-        <div><div className="eyebrow !text-amber">Engineering & customer report</div><h3 className="text-2xl font-extrabold">{survey.buildingName}</h3><div className="text-sm text-[hsl(180_15%_70%)]">{survey.surveyDate} / {survey.deviceUsed} / {survey.sourceFileName}</div></div>
+      <div className="bg-ink text-[hsl(0_0%_98%)] p-6 flex flex-wrap justify-between gap-4">
+        <div><div className="eyebrow !text-amber">Engineering & customer report</div><h3 className="text-2xl font-extrabold">{survey.buildingName}</h3><div className="text-sm text-[hsl(220_9%_70%)]">{survey.surveyDate} / {survey.deviceUsed} / {survey.sourceFileName}</div></div>
         <div className={`self-center px-4 py-2 rounded-md font-mono font-bold ${ok ? 'bg-amber text-ink' : 'bg-destructive text-white'}`} data-testid="status-report-pass">{ok ? 'PASS' : 'FAIL'} {passPct.toFixed(1)}%</div>
       </div>
       <div className="p-6 grid md:grid-cols-3 gap-4">
         {([['RSRP target (dBm)', 'rsrp', -125, -70], ['SINR target (dB)', 'sinr', -5, 25], ['% must pass', 'pass', 50, 100]] as const).map(([l, k, a, b]) => (
-          <label key={k} className="text-sm font-semibold">{l}<div className="flex items-center gap-2 mt-1"><input type="range" min={a} max={b} value={t[k]} onChange={(e) => setT({ ...t, [k]: Number(e.target.value) })} className="flex-1 accent-[hsl(187_68%_22%)]" data-testid={`slider-target-${k}`} /><span className="tnum w-12 text-right">{t[k]}</span></div></label>
+          <label key={k} className="text-sm font-semibold">{l}<div className="flex items-center gap-2 mt-1"><input type="range" min={a} max={b} value={t[k]} onChange={(e) => setT({ ...t, [k]: Number(e.target.value) })} className="flex-1 accent-[hsl(24_91%_48%)]" data-testid={`slider-target-${k}`} /><span className="tnum w-12 text-right">{t[k]}</span></div></label>
         ))}
       </div>
       <div className="px-6 grid lg:grid-cols-2 gap-6">
@@ -310,7 +310,7 @@ function UniversalDeviceIngest() {
         <div>
           <div className="eyebrow !text-amber flex items-center gap-1.5"><Radio size={12} /> Open hardware-agnostic ingestion API</div>
           <h2 className="text-2xl md:text-3xl font-extrabold mt-1">Feed SignalScore from any RF device</h2>
-          <p className="text-sm text-[hsl(180_15%_72%)] mt-1 max-w-2xl">
+          <p className="text-sm text-[hsl(220_9%_72%)] mt-1 max-w-2xl">
             Any equipment that captures signal strength — Xense, drive-test scanners, drones, Android logging apps, fixed Watch probes, or 5G gateways — can POST directly to <span className="font-mono text-amber">/api/ingest</span>. Readings scoring under 55 automatically create a private-network opportunity.
           </p>
         </div>
@@ -382,7 +382,7 @@ export default function Portal() {
               : list.isError ? <ErrorBox onRetry={() => list.refetch()} />
               : surveys.length === 0 ? <p className="text-sm text-muted-foreground p-4 text-center">No surveys stored yet. Load a sample above.</p>
               : <div className="space-y-1.5">{surveys.map((s) => (
-                <div key={s.id} className={`flex items-center gap-2 rounded-md p-2.5 cursor-pointer transition-colors ${current?.id === s.id ? 'bg-ink text-[hsl(44_40%_94%)]' : 'hover:bg-muted'}`} onClick={() => setSel(s.id)} data-testid={`card-survey-${s.id}`}>
+                <div key={s.id} className={`flex items-center gap-2 rounded-md p-2.5 cursor-pointer transition-colors ${current?.id === s.id ? 'bg-ink text-[hsl(0_0%_98%)]' : 'hover:bg-muted'}`} onClick={() => setSel(s.id)} data-testid={`card-survey-${s.id}`}>
                   <div className="flex-1 min-w-0"><div className="font-semibold text-sm truncate">{s.buildingName}{s.isDemo && <span className="ml-2 text-[10px] font-mono text-amber">DEMO</span>}</div><div className="text-xs opacity-70">{s.surveyDate} / {s.rows.length} rows</div></div>
                   <button className="p-1.5 rounded hover:bg-destructive hover:text-white" disabled={del.isPending} aria-label="Delete survey"
                     onClick={(e) => { e.stopPropagation(); if (confirm(`Delete survey for ${s.buildingName}?`)) del.mutate({ id: s.id }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListSurveysQueryKey() }); qc.invalidateQueries({ queryKey: getGetPlatformSummaryQueryKey() }); } }); }}

@@ -8,18 +8,23 @@ export function band(score: number | null | undefined): Band {
   return 'Poor';
 }
 
-/** Dark teal (dead) -> lit amber (strong). Brighter room = stronger signal. */
+/** Autonomous Systems ramp: obsidian charcoal (dead) -> warm steel -> Autonomous Orange (strong). */
 export function scoreColor(score: number | null | undefined): string {
-  if (score == null) return 'hsl(190 20% 70%)';
+  if (score == null) return 'hsl(220 10% 72%)';
   const t = Math.max(0, Math.min(1, score / 100));
-  const h = 192 - t * 151; // 192 -> 41
-  const s = 55 + t * 41;
-  const l = 14 + t * 46;
+  if (t < 0.4) {
+    const k = t / 0.4;
+    return `hsl(${Math.round(220 - k * 200)} ${Math.round(14 + k * 46)}% ${Math.round(16 + k * 18)}%)`;
+  }
+  const k = (t - 0.4) / 0.6;
+  const h = 20 + k * 10; // 20 -> 30 (rich burnt orange -> bright Autonomous orange)
+  const s = 68 + k * 27; // 68% -> 95%
+  const l = 38 + k * 19; // 38% -> 57%
   return `hsl(${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}%)`;
 }
 
 export function scoreText(score: number | null | undefined): string {
-  return (score ?? 0) >= 45 ? 'hsl(192 62% 11%)' : 'hsl(44 50% 94%)';
+  return (score ?? 0) >= 62 ? 'hsl(220 14% 7%)' : 'hsl(0 0% 98%)';
 }
 
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));

@@ -8,6 +8,7 @@ import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { Shell } from '@/components/shell';
 import Overview from '@/pages/overview';
 import Repository from '@/pages/repository';
+import PerfTest from '@/pages/perf-test';
 import Portal from '@/pages/portal';
 import HomeApp from '@/pages/home-app';
 import Watch from '@/pages/watch';
@@ -22,6 +23,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Overview} />
           <Route path="/repository" component={Repository} />
+          <Route path="/perf" component={PerfTest} />
           <Route path="/portal" component={Portal} />
           <Route path="/home-app" component={HomeApp} />
           <Route path="/watch" component={Watch} />

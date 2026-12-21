@@ -36,18 +36,18 @@ function BuildingExplorer() {
     <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6">
       <div className="panel-ink p-4 md:p-6 overflow-hidden relative">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="eyebrow !text-[hsl(180_15%_60%)]">Cutaway / 1200 Harbor Exchange</div>
-          <div className="flex flex-wrap gap-1 bg-[hsl(190_40%_16%)] p-1 rounded-md">
+          <div className="eyebrow !text-[hsl(220_9%_60%)]">Cutaway / 1200 Harbor Exchange</div>
+          <div className="flex flex-wrap gap-1 bg-[hsl(220_12%_16%)] p-1 rounded-md">
             {NETWORKS.map((n) => (
               <button key={n} onClick={() => setNet(n)} data-testid={`button-network-${n.replace(/\s/g, '-').toLowerCase()}`}
-                className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors ${net === n ? 'bg-amber text-ink' : 'text-[hsl(180_15%_70%)] hover:text-white'}`}>{n}</button>
+                className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors ${net === n ? 'bg-amber text-ink' : 'text-[hsl(220_9%_70%)] hover:text-white'}`}>{n}</button>
             ))}
           </div>
         </div>
         <svg viewBox={`0 0 ${W} ${top + floorH * 6 + 30}`} className="w-full h-auto" role="img" aria-label="Building cutaway">
-          <polygon points={`${left - 10},${top} ${W / 2},${top - 48} ${W - left + 10},${top}`} fill="hsl(190 40% 16%)" stroke="hsl(190 40% 28%)" />
-          <line x1={W / 2} y1={top - 48} x2={W / 2} y2={top - 72} stroke="hsl(41 96% 56%)" strokeWidth="2" />
-          <circle cx={W / 2} cy={top - 74} r="4" fill="hsl(41 96% 56%)" className="pulse-dot" />
+          <polygon points={`${left - 10},${top} ${W / 2},${top - 48} ${W - left + 10},${top}`} fill="hsl(220 12% 16%)" stroke="hsl(220 12% 28%)" />
+          <line x1={W / 2} y1={top - 48} x2={W / 2} y2={top - 72} stroke="hsl(24 94% 54%)" strokeWidth="2" />
+          <circle cx={W / 2} cy={top - 74} r="4" fill="hsl(24 94% 54%)" className="pulse-dot" />
           {grid.map((row, f) => row.map((s, r) => {
             const x = left + r * roomW, y = top + f * floorH;
             const isH = hover?.f === f && hover?.r === r;
@@ -55,18 +55,18 @@ function BuildingExplorer() {
               <g key={`${f}-${r}`} onMouseEnter={() => setHover({ f, r })} onMouseLeave={() => setHover(null)} className="cursor-crosshair">
                 <rect x={x + 2} y={y + 2} width={roomW - 4} height={floorH - 4} rx="2"
                   fill={scoreColor(s)} style={{ transition: 'fill .6s cubic-bezier(.2,.7,.2,1)' }}
-                  stroke={isH ? 'hsl(44 50% 96%)' : 'hsl(192 55% 9%)'} strokeWidth={isH ? 2 : 1} />
-                <rect x={x + 10} y={y + 12} width="18" height="14" fill="hsl(192 55% 9% / .25)" />
+                  stroke={isH ? 'hsl(0 0% 98%)' : 'hsl(220 14% 7%)'} strokeWidth={isH ? 2 : 1} />
+                <rect x={x + 10} y={y + 12} width="18" height="14" fill="hsl(220 14% 7% / .25)" />
                 <text x={x + roomW - 10} y={y + floorH - 12} textAnchor="end" fontFamily="JetBrains Mono" fontWeight="700" fontSize="16" fill={scoreText(s)}>{s}</text>
               </g>
             );
           }))}
           {FLOORS.map((f, i) => (
-            <text key={f} x={left - 8} y={top + i * floorH + floorH / 2 + 4} textAnchor="end" fontSize="9" fontFamily="JetBrains Mono" fill="hsl(180 15% 60%)">{i === 5 ? 'G' : 5 - i}</text>
+            <text key={f} x={left - 8} y={top + i * floorH + floorH / 2 + 4} textAnchor="end" fontSize="9" fontFamily="JetBrains Mono" fill="hsl(220 9% 60%)">{i === 5 ? 'G' : 5 - i}</text>
           ))}
-          <rect x={left - 10} y={top + floorH * 6} width={W - left * 2 + 20} height="6" fill="hsl(190 40% 24%)" />
+          <rect x={left - 10} y={top + floorH * 6} width={W - left * 2 + 20} height="6" fill="hsl(220 12% 24%)" />
         </svg>
-        <div className="mt-3 flex items-center gap-3 text-xs text-[hsl(180_15%_70%)]">
+        <div className="mt-3 flex items-center gap-3 text-xs text-[hsl(220_9%_70%)]">
           <span className="font-mono">1</span>
           <div className="h-2 flex-1 rounded-full" style={{ background: `linear-gradient(90deg, ${scoreColor(0)}, ${scoreColor(35)}, ${scoreColor(65)}, ${scoreColor(100)})` }} />
           <span className="font-mono">100</span>
@@ -137,7 +137,7 @@ function Calculator() {
               <span className="tnum text-lg font-bold" data-testid={`text-${r.id}-value`}>{r.v} {r.unit}</span>
             </div>
             <input type="range" min={r.min} max={r.max} value={r.v} onChange={(e) => r.set(Number(e.target.value))}
-              className="w-full accent-[hsl(187_68%_22%)] mt-2" data-testid={`slider-${r.id}`} />
+              className="w-full accent-[hsl(24_91%_48%)] mt-2" data-testid={`slider-${r.id}`} />
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden"><div className="h-full bg-teal" style={{ width: `${r.sub}%` }} /></div>
               <span className="tnum w-28 text-right">{r.sub.toFixed(0)} x {r.w}% = {(r.sub * r.w / 100).toFixed(1)}</span>
@@ -224,11 +224,11 @@ export default function Overview() {
               <div>
                 <div className="eyebrow !text-amber flex items-center gap-2"><Cpu size={14} /> Reference unit</div>
                 <h3 className="text-3xl font-extrabold mt-2">Xense</h3>
-                <p className="mt-3 text-sm text-[hsl(180_15%_75%)]">Autonomous Systems' six-antenna 5G NR and Wi-Fi 6 survey unit. Captures every band simultaneously while you walk the floor.</p>
+                <p className="mt-3 text-sm text-[hsl(220_9%_75%)]">Autonomous Systems' six-antenna 5G NR and Wi-Fi 6 survey unit. Captures every band simultaneously while you walk the floor.</p>
               </div>
               <dl className="grid grid-cols-2 gap-3 mt-6 text-sm">
                 {[['Antennas', '6'], ['Radios', '5G NR / Wi-Fi 6'], ['Bands', 'n41 n48 n77 n78'], ['Output', 'Signed CSV']].map(([k, v]) => (
-                  <div key={k}><dt className="eyebrow !text-[hsl(180_15%_55%)]">{k}</dt><dd className="font-mono font-semibold">{v}</dd></div>
+                  <div key={k}><dt className="eyebrow !text-[hsl(220_9%_55%)]">{k}</dt><dd className="font-mono font-semibold">{v}</dd></div>
                 ))}
               </dl>
             </div>
@@ -246,7 +246,7 @@ export default function Overview() {
 
       <section className="mx-auto max-w-7xl px-4 md:px-6 mt-20 grid lg:grid-cols-2 gap-6">
         <div className="panel p-0 overflow-hidden">
-          <div className="bg-ink text-[hsl(44_40%_94%)] px-6 py-4 flex justify-between items-center">
+          <div className="bg-ink text-white px-6 py-4 flex justify-between items-center">
             <div><div className="eyebrow !text-amber">Sample report</div><div className="font-display text-xl font-bold">88 Wharf Street, Building B</div></div>
             <ScoreChip score={82} />
           </div>
@@ -279,7 +279,7 @@ export default function Overview() {
         <div className="panel-ink p-8">
           <ShieldCheck className="text-amber" size={32} />
           <h2 className="text-4xl font-extrabold mt-4">Nobody can buy a better score.</h2>
-          <ul className="mt-6 space-y-3 text-[hsl(180_15%_78%)]">
+          <ul className="mt-6 space-y-3 text-[hsl(220_9%_78%)]">
             <li>Scores come only from measured readings with device attribution.</li>
             <li>Carriers, landlords and installers cannot sponsor, edit, or suppress results.</li>
             <li>Street addresses are never published. Owners choose what is shared.</li>

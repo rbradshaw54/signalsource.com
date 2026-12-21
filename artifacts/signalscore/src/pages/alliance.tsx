@@ -92,8 +92,8 @@ function ProblemForm() {
         <input className="field" placeholder="Street address (optional)" value={f.streetAddressPrivate} onChange={(e) => setF({ ...f, streetAddressPrivate: e.target.value })} data-testid="input-private-address" />
         <input className="field" placeholder="Floor / room (optional)" value={f.floorRoomPrivate} onChange={(e) => setF({ ...f, floorRoomPrivate: e.target.value })} data-testid="input-private-floor" />
       </div>
-      <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.allowAdvocacy} onChange={(e) => setF({ ...f, allowAdvocacy: e.target.checked })} className="accent-[hsl(187_68%_22%)]" data-testid="checkbox-advocacy" />Count my report in area advocacy to carriers and the city</label>
-      <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.allowContact} onChange={(e) => setF({ ...f, allowContact: e.target.checked })} className="accent-[hsl(187_68%_22%)]" data-testid="checkbox-contact" />You may contact me about a fix</label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.allowAdvocacy} onChange={(e) => setF({ ...f, allowAdvocacy: e.target.checked })} className="accent-[hsl(24_91%_48%)]" data-testid="checkbox-advocacy" />Count my report in area advocacy to carriers and the city</label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.allowContact} onChange={(e) => setF({ ...f, allowContact: e.target.checked })} className="accent-[hsl(24_91%_48%)]" data-testid="checkbox-contact" />You may contact me about a fix</label>
       {f.allowContact && <input type="email" required className="field" placeholder="Email" value={f.contactEmail} onChange={(e) => setF({ ...f, contactEmail: e.target.value })} data-testid="input-contact-email" />}
       {err && <p className="text-sm text-destructive" data-testid="text-form-error">{err}</p>}
       <button className="btn btn-primary w-full" disabled={create.isPending} data-testid="button-submit-problem">{create.isPending ? 'Submitting...' : 'Report the problem'}</button>
@@ -125,7 +125,7 @@ function MembershipForm() {
   const [f, setF] = useState({ name: '', company: '', email: '', role: 'Survey', collectionMethod: 'Android Phone', buildingsCount: '1-10', interest: '' });
   const [done, setDone] = useState<string | null>(null);
   const submit = (e: FormEvent) => { e.preventDefault(); create.mutate({ data: { inquiryType: 'alliance', ...f } }, { onSuccess: (r) => setDone(r.message) }); };
-  if (done) return <div className="panel-ink p-8"><Check className="text-amber" /><div className="font-display text-2xl font-bold mt-2">Inquiry received.</div><p className="text-[hsl(180_15%_72%)]" data-testid="text-inquiry-success">{done}</p></div>;
+  if (done) return <div className="panel-ink p-8"><Check className="text-amber" /><div className="font-display text-2xl font-bold mt-2">Inquiry received.</div><p className="text-[hsl(220_9%_72%)]" data-testid="text-inquiry-success">{done}</p></div>;
   return (
     <form onSubmit={submit} className="panel-ink p-8 grid sm:grid-cols-2 gap-3">
       <div className="sm:col-span-2 font-display text-2xl font-bold">Founding membership & sales</div>
@@ -150,7 +150,7 @@ export default function Alliance() {
           <div className="panel-ink p-8">
             <div className="eyebrow !text-amber">Founding member</div>
             <div className="font-display text-4xl font-extrabold mt-2">Autonomous Systems</div>
-            <p className="text-[hsl(180_15%_72%)] mt-2 max-w-lg">Builder of the Xense survey unit and the SignalScore platform. Surveys, private 5G / CBRS builds, and managed networks.</p>
+            <p className="text-[hsl(220_9%_72%)] mt-2 max-w-lg">Builder of the Xense survey unit and the SignalScore platform. Surveys, private 5G / CBRS builds, and managed networks.</p>
             <div className="flex gap-2 mt-4">{['Survey', 'Build', 'Manage'].map((t) => <span key={t} className="px-2.5 py-1 rounded bg-amber text-ink text-xs font-bold">{t}</span>)}</div>
           </div>
           <a href="#membership" className="rounded-lg border-2 border-dashed border-ink/30 p-8 flex flex-col justify-center items-center text-center hover:border-amber hover:bg-amber/10 transition-colors" data-testid="link-open-slot">
