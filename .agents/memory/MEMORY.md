@@ -1,0 +1,1 @@
+- [Product thesis — Indoor & Outdoor Opportunity Repository](product-thesis.md) — autonomous-systems.io builds a hardware-agnostic indoor + outdoor weak-signal repository that surfaces hard-to-find private network opportunities for small integrators.
