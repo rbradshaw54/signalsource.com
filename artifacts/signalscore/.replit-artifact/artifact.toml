@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "SignalScore"
+description = "Unified indoor wireless intelligence platform combining the SignalScore / IndoorSignal building survey repository, multi-format survey upload and report generator portal, interactive building signal explorer, 1-100 score calculator, SignalScore Home 5G gateway placement tool, SignalScore Watch business monitoring dashboard, Alliance opportunity marketplace, and crowdsourced problem reporting."
+version = "1.0.0"
+id = "artifacts/signalscore"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23687
+
+[services.development]
+run = "pnpm --filter @workspace/signalscore run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/signalscore", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/signalscore/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23687"
+BASE_PATH = "/"

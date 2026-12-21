@@ -1,0 +1,821 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: SignalScore & IndoorSignal unified platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: summary
+    description: Platform summary metrics
+  - name: buildings
+    description: Building survey repository
+  - name: surveys
+    description: Survey upload and metrics portal
+  - name: opportunities
+    description: Alliance opportunities marketplace
+  - name: problemReports
+    description: Crowdsourced problem reports
+  - name: watch
+    description: SignalScore Watch monitoring
+  - name: inquiries
+    description: Alliance and Watch trial inquiries
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /summary:
+    get:
+      operationId: getPlatformSummary
+      tags: [summary]
+      summary: Get platform-wide summary metrics
+      responses:
+        "200":
+          description: Summary metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformSummary"
+
+  /buildings:
+    get:
+      operationId: listBuildings
+      tags: [buildings]
+      summary: List surveyed buildings in the repository
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [All, Commercial, Residential]
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [All, Shared, RetestDue]
+      responses:
+        "200":
+          description: List of buildings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BuildingRecord"
+    post:
+      operationId: createBuilding
+      tags: [buildings]
+      summary: Create a new building record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildingInput"
+      responses:
+        "201":
+          description: Created building
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuildingRecord"
+
+  /buildings/{id}:
+    get:
+      operationId: getBuilding
+      tags: [buildings]
+      summary: Get detailed building record with survey history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Building detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuildingRecord"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /buildings/{id}/sharing:
+    patch:
+      operationId: updateBuildingSharing
+      tags: [buildings]
+      summary: Update building sharing visibility settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildingSharingUpdate"
+      responses:
+        "200":
+          description: Updated building
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuildingRecord"
+
+  /surveys:
+    get:
+      operationId: listSurveys
+      tags: [surveys]
+      summary: List stored survey metric sets
+      responses:
+        "200":
+          description: List of stored surveys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StoredSurvey"
+    post:
+      operationId: createSurvey
+      tags: [surveys]
+      summary: Store extracted survey metrics for a building
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyInput"
+      responses:
+        "201":
+          description: Stored survey
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoredSurvey"
+
+  /surveys/{id}:
+    delete:
+      operationId: deleteSurvey
+      tags: [surveys]
+      summary: Delete a stored survey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /opportunities:
+    get:
+      operationId: listOpportunities
+      tags: [opportunities]
+      summary: List alliance network opportunities
+      parameters:
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, survey, build, manage]
+      responses:
+        "200":
+          description: List of opportunities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AllianceOpportunity"
+
+  /problem-reports/areas:
+    get:
+      operationId: listProblemAreas
+      tags: [problemReports]
+      summary: List aggregated problem report areas
+      responses:
+        "200":
+          description: Area problem summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProblemAreaSummary"
+
+  /problem-reports:
+    post:
+      operationId: createProblemReport
+      tags: [problemReports]
+      summary: Submit a crowdsourced indoor signal problem report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemReportInput"
+      responses:
+        "201":
+          description: Created report receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemReportReceipt"
+
+  /watch/locations:
+    get:
+      operationId: listWatchLocations
+      tags: [watch]
+      summary: List monitored SignalScore Watch locations
+      responses:
+        "200":
+          description: List of Watch locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchLocation"
+
+  /watch/locations/{id}/simulate:
+    post:
+      operationId: simulateWatchEvent
+      tags: [watch]
+      summary: Simulate an outage or slow Wi-Fi event on a Watch location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WatchSimulateInput"
+      responses:
+        "200":
+          description: Simulation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchSimulationResult"
+
+  /watch/events:
+    get:
+      operationId: listWatchEvents
+      tags: [watch]
+      summary: List recent SignalScore Watch alert events
+      responses:
+        "200":
+          description: List of Watch events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchAlertEvent"
+
+  /inquiries:
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Submit an alliance membership, portal, or Watch trial inquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InquiryInput"
+      responses:
+        "201":
+          description: Recorded inquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InquiryRecord"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: integer
+      required:
+        - deleted
+        - id
+
+    PlatformSummary:
+      type: object
+      properties:
+        totalBuildings:
+          type: integer
+        totalSurveys:
+          type: integer
+        totalReadings:
+          type: integer
+        openOpportunities:
+          type: integer
+        watchLocations:
+          type: integer
+        problemReportCount:
+          type: integer
+        avgPrivateScore:
+          type: integer
+      required:
+        - totalBuildings
+        - totalSurveys
+        - totalReadings
+        - openOpportunities
+        - watchLocations
+        - problemReportCount
+        - avgPrivateScore
+
+    SurveyHistoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        surveyDate:
+          type: string
+        device:
+          type: string
+        pointsCount:
+          type: integer
+        privateScore:
+          type: ["integer", "null"]
+      required:
+        - id
+        - surveyDate
+        - device
+        - pointsCount
+        - privateScore
+
+    BuildingRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        generalDescription:
+          type: string
+        city:
+          type: string
+        buildingType:
+          type: string
+          enum: [Commercial, Residential]
+        sharedBy:
+          type: ["string", "null"]
+        sharingLevel:
+          type: string
+          enum: [private, summary, full]
+        showBuildingName:
+          type: boolean
+        privateScore:
+          type: ["integer", "null"]
+        carrierAScore:
+          type: ["integer", "null"]
+        carrierBScore:
+          type: ["integer", "null"]
+        carrierCScore:
+          type: ["integer", "null"]
+        home5gMbps:
+          type: ["integer", "null"]
+        latestSurveyDate:
+          type: string
+        latestDevice:
+          type: string
+        retestDue:
+          type: boolean
+        surveys:
+          type: array
+          items:
+            $ref: "#/components/schemas/SurveyHistoryEntry"
+      required:
+        - id
+        - name
+        - generalDescription
+        - city
+        - buildingType
+        - sharedBy
+        - sharingLevel
+        - showBuildingName
+        - privateScore
+        - carrierAScore
+        - carrierBScore
+        - carrierCScore
+        - home5gMbps
+        - latestSurveyDate
+        - latestDevice
+        - retestDue
+        - surveys
+
+    BuildingInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        generalDescription:
+          type: string
+        city:
+          type: string
+          minLength: 1
+        buildingType:
+          type: string
+          enum: [Commercial, Residential]
+        streetAddressPrivate:
+          type: string
+        sharingLevel:
+          type: string
+          enum: [private, summary, full]
+        showBuildingName:
+          type: boolean
+        home5gMbps:
+          type: ["integer", "null"]
+      required:
+        - name
+        - city
+        - buildingType
+
+    BuildingSharingUpdate:
+      type: object
+      properties:
+        sharingLevel:
+          type: string
+          enum: [private, summary, full]
+        showBuildingName:
+          type: boolean
+      required:
+        - sharingLevel
+        - showBuildingName
+
+    SurveyMetricRow:
+      type: object
+      properties:
+        network:
+          type: string
+        floor:
+          type: string
+        readingsCount:
+          type: ["integer", "null"]
+        rsrpDbm:
+          type: ["number", "null"]
+        rsrpWeakest10Dbm:
+          type: ["number", "null"]
+        sinrDb:
+          type: ["number", "null"]
+        rsrqDb:
+          type: ["number", "null"]
+        downloadMbps:
+          type: ["number", "null"]
+        uploadMbps:
+          type: ["number", "null"]
+        latencyMs:
+          type: ["number", "null"]
+        coveragePct:
+          type: ["number", "null"]
+        score:
+          type: ["integer", "null"]
+      required:
+        - network
+        - floor
+
+    StoredSurvey:
+      type: object
+      properties:
+        id:
+          type: integer
+        buildingName:
+          type: string
+        surveyDate:
+          type: string
+        deviceUsed:
+          type: string
+        hasPrivateAddress:
+          type: boolean
+        sourceFileName:
+          type: string
+        extractionMethod:
+          type: string
+        isDemo:
+          type: boolean
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/SurveyMetricRow"
+      required:
+        - id
+        - buildingName
+        - surveyDate
+        - deviceUsed
+        - hasPrivateAddress
+        - sourceFileName
+        - extractionMethod
+        - isDemo
+        - rows
+
+    SurveyInput:
+      type: object
+      properties:
+        buildingName:
+          type: string
+          minLength: 1
+        surveyDate:
+          type: string
+        deviceUsed:
+          type: string
+        streetAddressPrivate:
+          type: string
+        sourceFileName:
+          type: string
+        extractionMethod:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/SurveyMetricRow"
+      required:
+        - buildingName
+        - rows
+
+    AllianceOpportunity:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        city:
+          type: string
+        summary:
+          type: string
+        surveyStatus:
+          type: string
+          enum: [covered, needed, not_yet]
+        buildStatus:
+          type: string
+          enum: [covered, needed, not_yet]
+        manageStatus:
+          type: string
+          enum: [covered, needed, not_yet]
+      required:
+        - id
+        - title
+        - city
+        - summary
+        - surveyStatus
+        - buildStatus
+        - manageStatus
+
+    ProblemAreaSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        areaName:
+          type: string
+        reportCount:
+          type: integer
+        summary:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - areaName
+        - reportCount
+        - summary
+        - status
+
+    ProblemReportInput:
+      type: object
+      properties:
+        locationType:
+          type: string
+          minLength: 1
+        issues:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        carrier:
+          type: string
+        cityNeighborhood:
+          type: string
+          minLength: 2
+        streetAddressPrivate:
+          type: string
+        floorRoomPrivate:
+          type: string
+        allowAdvocacy:
+          type: boolean
+        allowContact:
+          type: boolean
+        contactEmail:
+          type: string
+      required:
+        - locationType
+        - issues
+        - cityNeighborhood
+        - allowAdvocacy
+
+    ProblemReportReceipt:
+      type: object
+      properties:
+        id:
+          type: integer
+        areaName:
+          type: string
+        newAreaCount:
+          type: integer
+        allowAdvocacy:
+          type: boolean
+        hiddenFields:
+          type: array
+          items:
+            type: string
+        message:
+          type: string
+      required:
+        - id
+        - areaName
+        - newAreaCount
+        - allowAdvocacy
+        - hiddenFields
+        - message
+
+    WatchLocation:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum: [ok, warn, down]
+        statusDetail:
+          type: string
+        currentMbps:
+          type: integer
+        planMbps:
+          type: integer
+        uptime30d:
+          type: number
+        outages30d:
+          type: integer
+        backupBestCarrier:
+          type: string
+      required:
+        - id
+        - name
+        - status
+        - statusDetail
+        - currentMbps
+        - planMbps
+        - uptime30d
+        - outages30d
+        - backupBestCarrier
+
+    WatchAlertEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        locationId:
+          type: integer
+        severity:
+          type: string
+          enum: [down, warn, info]
+        title:
+          type: string
+        detail:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - locationId
+        - severity
+        - title
+        - detail
+        - createdAt
+
+    WatchSimulateInput:
+      type: object
+      properties:
+        eventType:
+          type: string
+          enum: [outage, slow_wifi, restore]
+      required:
+        - eventType
+
+    WatchSimulationResult:
+      type: object
+      properties:
+        location:
+          $ref: "#/components/schemas/WatchLocation"
+        event:
+          $ref: "#/components/schemas/WatchAlertEvent"
+      required:
+        - location
+        - event
+
+    InquiryInput:
+      type: object
+      properties:
+        inquiryType:
+          type: string
+          enum: [alliance, watch_trial, report_request]
+        name:
+          type: string
+        company:
+          type: string
+        email:
+          type: string
+        interest:
+          type: string
+        role:
+          type: string
+        collectionMethod:
+          type: string
+        buildingsCount:
+          type: string
+      required:
+        - inquiryType
+
+    InquiryRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        inquiryType:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - inquiryType
+        - message
+        - createdAt
