@@ -8,23 +8,34 @@ export function band(score: number | null | undefined): Band {
   return 'Poor';
 }
 
-/** Autonomous Systems ramp: obsidian charcoal (dead) -> warm steel -> Autonomous Orange (strong). */
+/** Wireless-industry stoplight ramp: Red (<40 Poor) -> Yellow/Amber (40-59 Fair) -> Lime (60-79 Good) -> Emerald Green (80-100 Excellent). */
 export function scoreColor(score: number | null | undefined): string {
   if (score == null) return 'hsl(220 10% 72%)';
-  const t = Math.max(0, Math.min(1, score / 100));
-  if (t < 0.4) {
-    const k = t / 0.4;
-    return `hsl(${Math.round(220 - k * 200)} ${Math.round(14 + k * 46)}% ${Math.round(16 + k * 18)}%)`;
+  const s = clamp(score, 0, 100);
+  if (s < 40) {
+    // Deep crimson -> bright red
+    const k = s / 40;
+    return `hsl(${Math.round(0 + k * 6)} ${Math.round(72 + k * 8)}% ${Math.round(36 + k * 12)}%)`;
   }
-  const k = (t - 0.4) / 0.6;
-  const h = 20 + k * 10; // 20 -> 30 (rich burnt orange -> bright Autonomous orange)
-  const s = 68 + k * 27; // 68% -> 95%
-  const l = 38 + k * 19; // 38% -> 57%
-  return `hsl(${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}%)`;
+  if (s < 60) {
+    // Warm amber -> stoplight yellow
+    const k = (s - 40) / 20;
+    return `hsl(${Math.round(36 + k * 14)} 94% ${Math.round(52 + k * 3)}%)`;
+  }
+  if (s < 80) {
+    // Stoplight yellow-green -> fresh lime
+    const k = (s - 60) / 20;
+    return `hsl(${Math.round(76 + k * 28)} ${Math.round(72 - k * 8)}% ${Math.round(48 - k * 5)}%)`;
+  }
+  // Rich emerald signal green (80-100)
+  const k = (s - 80) / 20;
+  return `hsl(${Math.round(142 + k * 6)} ${Math.round(70 + k * 6)}% ${Math.round(38 - k * 5)}%)`;
 }
 
 export function scoreText(score: number | null | undefined): string {
-  return (score ?? 0) >= 62 ? 'hsl(220 14% 7%)' : 'hsl(0 0% 98%)';
+  if (score == null) return 'hsl(220 14% 7%)';
+  if (score < 40 || score >= 80) return 'hsl(0 0% 99%)';
+  return 'hsl(220 14% 7%)';
 }
 
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));

@@ -9,10 +9,8 @@ const SPOTS = [
   { id: 'living', name: 'Living Room Shelf', mbps: 48, x: 150, y: 222 },
   { id: 'base', name: 'Basement', mbps: 11, x: 260, y: 312 },
 ];
-const shade = (m: number) => {
-  const t = Math.min(1, m / 212);
-  return `hsl(${Math.round(22 + t * 8)} ${Math.round(35 + t * 60)}% ${Math.round(20 + t * 36)}%)`;
-};
+import { scoreColor } from '@/lib/signal';
+const shade = (m: number) => scoreColor(Math.min(96, Math.round((m / 212) * 95)));
 
 export default function HomeApp() {
   const [cur, setCur] = useState('living');

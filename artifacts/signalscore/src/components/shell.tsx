@@ -96,7 +96,7 @@ export function ScoreChip({ score, size = 'md', testId }: { score: number | null
   return (
     <div data-testid={testId} title={score == null ? 'No data' : band(score)}
       className={`${dims} shrink-0 rounded-md grid place-items-center font-mono font-bold`}
-      style={{ background: scoreColor(score), color: scoreText(score), boxShadow: score != null && score >= 70 ? `0 0 0 1px hsl(24 94% 50% / .45), 0 6px 18px -6px ${scoreColor(score)}` : undefined }}>
+      style={{ background: scoreColor(score), color: scoreText(score), boxShadow: score != null && score >= 80 ? `0 0 0 1px hsl(142 70% 35% / .45), 0 6px 18px -6px ${scoreColor(score)}` : undefined }}>
       {score == null ? '--' : Math.round(score)}
     </div>
   );
