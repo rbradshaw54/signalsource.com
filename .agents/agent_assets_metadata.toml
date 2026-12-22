@@ -28,3 +28,17 @@ mtime_ms = 1797873030081
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:31062582-d22a-451f-908e-35d845060645/24275a3f-a683-4bad-b726-a0bae62b8bd7/016b787c-439e-4048-b6d4-08c088ad2fc7"
 storage_version_token = "1797873038456987"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "QYcKC_0QuS_JS5U9x467q"
+uri = "file://generated-artifacts/signalscore-handoff-bundle.zip"
+type = "unspecified"
+title = "SignalScore — Developer & AI Handoff Bundle (.zip)"
+description = "Complete 921 KB handoff archive with HANDOFF.md, Master Requirements List v2.2 (Markdown + PDF), Autonomous Systems datasheet, React/Vite frontend, Express API server, PostgreSQL Drizzle schema, and OpenAPI spec."
+logical_id = "3387ef8b-0eb5-4118-86cd-b011fac0aaac"
+content_hash = "sha256:4e7a3adbd5d6ebe1cdb8fa7708eb80caae739ff1306ea3d2d74d3a2f5de5309c"
+size = 943395
+mtime_ms = 1797909542892
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:31062582-d22a-451f-908e-35d845060645/3387ef8b-0eb5-4118-86cd-b011fac0aaac/8ac07e32-2249-439e-b84c-cc8fd727be1b"
+storage_version_token = "1797909551574358"
+content_type = "application/octet-stream"
